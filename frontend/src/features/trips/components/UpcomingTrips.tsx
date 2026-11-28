@@ -1,8 +1,10 @@
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Link } from 'react-router';
 
 import { Icon } from '@/components/ui/Icon';
+import { ROUTES } from '@/lib/routes';
 
 import { type Trip } from '../types';
 import TripList from './TripList';
@@ -16,7 +18,6 @@ interface UpcomingTripsProps {
   isLoading?: boolean;
   onViewTrip: (tripId: string) => void;
   onEditTrip: (tripId: string) => void;
-  onSeeAll: () => void;
 }
 
 const UpcomingTrips = ({
@@ -25,7 +26,6 @@ const UpcomingTrips = ({
   isLoading = false,
   onViewTrip,
   onEditTrip,
-  onSeeAll,
 }: UpcomingTripsProps) => {
   const hiddenCount = trips.length - PREVIEW_COUNT;
 
@@ -50,7 +50,8 @@ const UpcomingTrips = ({
             variant="text"
             size="small"
             endIcon={<Icon name="angleRight" />}
-            onClick={onSeeAll}
+            component={Link}
+            to={ROUTES.TRIPS}
           >
             See all
           </Button>
@@ -69,8 +70,9 @@ const UpcomingTrips = ({
       {!isLoading && hiddenCount > 0 && (
         <Button
           variant="subtle"
-          onClick={onSeeAll}
           className="h-10 rounded-2xl"
+          component={Link}
+          to={ROUTES.TRIPS}
         >
           View {hiddenCount} more upcoming trip{hiddenCount === 1 ? '' : 's'}
         </Button>

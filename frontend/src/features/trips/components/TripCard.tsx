@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { formatDateTime, formatRelativeTime } from '@/lib/formatDate';
 
 import { isTripOwner } from '../isTripOwner';
+import { isTripPast } from '../isTripPast';
 import type { Trip } from '../types';
 import TripRouteStats from './TripRouteStats';
 
@@ -18,10 +19,14 @@ interface TripCardProps {
 
 const BADGE_CLASS =
   'inline-flex items-center gap-1 rounded-full border px-2 py-0.5';
+const BRAND_BADGE_CLASS = `${BADGE_CLASS} border-transparent bg-primary/15 text-primary`;
+const MUTED_BADGE_CLASS = `${BADGE_CLASS} border-border bg-background text-muted-foreground`;
 
 const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
-  const timeUntil = formatRelativeTime(trip.arriveBy);
+  const relativeTime = formatRelativeTime(trip.arriveBy);
   const isOwner = isTripOwner(currentUserId, trip);
+  const isPast = isTripPast(trip);
+  const timingLabel = isPast ? 'Completed' : 'Upcoming';
 
   return (
     <Stack
@@ -34,18 +39,14 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
           <Typography
             variant="badge"
             component="span"
-            className={`${BADGE_CLASS} border-transparent bg-primary/15 text-primary`}
+            className={isPast ? MUTED_BADGE_CLASS : BRAND_BADGE_CLASS}
           >
-            {timeUntil ? `Upcoming • ${timeUntil}` : 'Upcoming'}
+            {relativeTime ? `${timingLabel} • ${relativeTime}` : timingLabel}
           </Typography>
           <Typography
             variant="badge"
             component="span"
-            className={
-              isOwner
-                ? `${BADGE_CLASS} border-transparent bg-primary/15 text-primary`
-                : `${BADGE_CLASS} border-border bg-background text-muted-foreground`
-            }
+            className={isOwner ? BRAND_BADGE_CLASS : MUTED_BADGE_CLASS}
           >
             <Icon name={isOwner ? 'crown' : 'userGroup'} />
             {isOwner ? 'Owner' : 'Participant'}
@@ -86,7 +87,8 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
         >
           View
         </Button>
-        {isOwner && (
+        {/* Past trips can't be edited */}
+        {isOwner && !isPast && (
           <Button
             variant="contained"
             color="primary"

@@ -37,7 +37,6 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
 
   // TODO(TT-21): open the trip page from onOpen and onViewTrip
   // TODO(TT-22): open the edit page from onEditTrip
-  // TODO(TT-9): go to My Trips from onSeeAll
   return (
     <Stack spacing={6}>
       {liveTrip && <LiveTripCard trip={liveTrip} onOpen={() => undefined} />}
@@ -48,7 +47,6 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
         trips={upcomingTrips}
         onViewTrip={() => undefined}
         onEditTrip={() => undefined}
-        onSeeAll={() => undefined}
       />
     </Stack>
   );
