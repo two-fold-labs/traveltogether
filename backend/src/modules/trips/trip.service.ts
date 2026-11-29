@@ -20,11 +20,13 @@ import {
   TRIP_ID_MAX_ATTEMPTS,
   TRIP_ID_PREFIX,
   TRIP_ID_SUFFIX_LENGTH,
+  TRIP_LIST_ROLE,
   TRIP_STATUS,
+  type TripListRole,
+  type TripListView,
 } from './trip.constants.js';
 import { mapTrip, mapTripInvite } from './trip.mapper.js';
 import * as tripRepository from './trip.repository.js';
-import type { GetTripsQuery } from './trip.schema.js';
 import type {
   JoinTripResult,
   LocationRow,
@@ -125,18 +127,18 @@ const getTrip = async (userId: string, tripId: string): Promise<PublicTrip> => {
 
 const getTrips = async (
   userId: string,
-  view: GetTripsQuery['view'],
-  role: GetTripsQuery['role'],
+  view: TripListView | undefined,
+  role: TripListRole,
 ): Promise<PublicTripList> => {
-  const overdueGraceHours = env.overdueGraceHours;
-  const isOwner = role === 'all' ? null : role === 'owner';
+  const isOwner =
+    role === TRIP_LIST_ROLE.ALL ? null : role === TRIP_LIST_ROLE.OWNER;
 
   const tripsWithDestination =
     await tripRepository.findTripsWithDestinationByUserId(
       userId,
       view,
       isOwner,
-      overdueGraceHours,
+      env.overdueGraceHours,
     );
 
   if (tripsWithDestination.length === 0) {

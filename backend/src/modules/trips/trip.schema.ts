@@ -14,9 +14,9 @@ import {
 } from '#constants/place.constants.js';
 
 import {
-  GET_TRIPS_ROLES,
-  GET_TRIPS_VIEWS,
   TRIP_ID_PATTERN,
+  TRIP_LIST_ROLE,
+  TRIP_LIST_VIEW,
 } from './trip.constants.js';
 
 const createTripSchema = z
@@ -40,8 +40,8 @@ const createTripSchema = z
   });
 
 const getTripsSchema = z.object({
-  view: z.enum(GET_TRIPS_VIEWS).optional(),
-  role: z.enum(GET_TRIPS_ROLES).default('all'),
+  view: z.enum(TRIP_LIST_VIEW).optional(),
+  role: z.enum(TRIP_LIST_ROLE).default(TRIP_LIST_ROLE.ALL),
 });
 
 const getTripSchema = z.object({

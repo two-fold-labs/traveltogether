@@ -1,9 +1,9 @@
 import { getDb } from '#config/db.js';
 
-import { TRIP_LIST_LIMIT } from './trip.constants.js';
-import type { GetTripsQuery } from './trip.schema.js';
+import { TRIP_LIST_LIMIT, type TripListView } from './trip.constants.js';
 import type {
   LocationRow,
+  TripListRow,
   TripParticipantRow,
   TripRow,
   TripWithDestinationAndHostRow,
@@ -239,12 +239,14 @@ const findTripParticipantsByTripRowIds = async (tripRowIds: string[]) => {
 // so the service can return it with the effective status `expired`.
 const findTripsWithDestinationByUserId = async (
   userId: string,
-  view: GetTripsQuery['view'],
+  view: TripListView | undefined,
   isOwner: boolean | null,
   overdueGraceHours: number,
 ) => {
   const db = getDb();
 
+  // Status and view names below are SQL literals; they must match
+  // TRIP_STATUS and TRIP_LIST_VIEW.
   // Past: most recent first. Every other view: soonest arrival first.
   const text = `SELECT
                   t.id, t.trip_id, t.name, t.arrive_by, t.status, t.created_at, t.started_at, t.ended_at,
@@ -280,9 +282,7 @@ const findTripsWithDestinationByUserId = async (
     TRIP_LIST_LIMIT,
   ];
 
-  const result = await db.query<
-    TripWithDestinationRow & { is_overdue: boolean }
-  >(text, values);
+  const result = await db.query<TripListRow>(text, values);
 
   return result.rows.map((row) => ({
     ...toTripWithLocation(row),
