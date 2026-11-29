@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import { withTransaction } from '#config/db.js';
+import { env } from '#config/env.js';
 import {
   LOCATION_ADDRESS_MAX_LENGTH,
   LOCATION_NAME_MAX_LENGTH,
@@ -23,6 +24,7 @@ import {
 } from './trip.constants.js';
 import { mapTrip, mapTripInvite } from './trip.mapper.js';
 import * as tripRepository from './trip.repository.js';
+import type { GetTripsQuery } from './trip.schema.js';
 import type {
   JoinTripResult,
   LocationRow,
@@ -121,9 +123,21 @@ const getTrip = async (userId: string, tripId: string): Promise<PublicTrip> => {
   );
 };
 
-const getTrips = async (userId: string): Promise<PublicTripList> => {
+const getTrips = async (
+  userId: string,
+  view: GetTripsQuery['view'],
+  role: GetTripsQuery['role'],
+): Promise<PublicTripList> => {
+  const overdueGraceHours = env.overdueGraceHours;
+  const isOwner = role === 'all' ? null : role === 'owner';
+
   const tripsWithDestination =
-    await tripRepository.findTripsWithDestinationByUserId(userId);
+    await tripRepository.findTripsWithDestinationByUserId(
+      userId,
+      view,
+      isOwner,
+      overdueGraceHours,
+    );
 
   if (tripsWithDestination.length === 0) {
     return { trips: [] };
@@ -148,8 +162,12 @@ const getTrips = async (userId: string): Promise<PublicTripList> => {
   }
 
   return {
-    trips: tripsWithDestination.map(({ trip, location }) =>
-      mapTrip(trip, location, participantsByTripRowId.get(trip.id) ?? []),
+    trips: tripsWithDestination.map(({ trip, location, isOverdue }) =>
+      mapTrip(
+        isOverdue ? { ...trip, status: TRIP_STATUS.EXPIRED } : trip,
+        location,
+        participantsByTripRowId.get(trip.id) ?? [],
+      ),
     ),
   };
 };

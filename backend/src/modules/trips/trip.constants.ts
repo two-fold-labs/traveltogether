@@ -8,6 +8,8 @@ export const TRIP_STATUS = {
 
 export type TripStatus = (typeof TRIP_STATUS)[keyof typeof TRIP_STATUS];
 
+export const GET_TRIPS_VIEWS = ['upcoming', 'past', 'active'] as const;
+export const GET_TRIPS_ROLES = ['all', 'owner', 'participant'] as const;
 export const TRIP_ID_PREFIX = 'TT-';
 export const TRIP_ID_SUFFIX_LENGTH = 8;
 // Excludes look-alike characters: I, L, O, 0, 1.
