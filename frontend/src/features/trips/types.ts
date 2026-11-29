@@ -41,7 +41,8 @@ export interface CreateTripRequest {
 }
 
 // Backend: TripStatus
-export type TripStatus = 'created' | 'started' | 'ended';
+export type TripStatus =
+  'created' | 'active' | 'completed' | 'cancelled' | 'expired';
 
 // Backend: PublicParticipant
 interface TripParticipant {
@@ -65,7 +66,7 @@ interface TripDestination {
 export interface Trip {
   tripId: string;
   name: string;
-  arriveBy: string | null;
+  arriveBy: string;
   status: TripStatus;
   createdAt: string;
   destination: TripDestination;

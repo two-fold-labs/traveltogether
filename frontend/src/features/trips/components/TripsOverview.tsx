@@ -30,7 +30,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
   // Empty while loading; the upcoming list shows skeletons until data arrives
   const trips = data?.trips ?? [];
   // The home page shows only the first live trip.
-  const liveTrip = trips.find((trip) => trip.status === 'started');
+  const liveTrip = trips.find((trip) => trip.status === 'active');
   const upcomingTrips = trips.filter(
     (trip) => trip.status === 'created' && !isTripExpired(trip),
   );
