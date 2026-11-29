@@ -1,6 +1,6 @@
 ---
 name: confluence-docs
-description: Use when a product decision, idea, architecture, database, API, or how we build (CI, review, hosting, stack) was discussed or changed; when as-built behaviour no longer matches Confluence space TTP; before finishing a feature or after brainstorming; or when the user mentions documentation, Decisions, Ideas, wiki, or Confluence.
+description: Use when a product decision, idea, feature behaviour, architecture, database meaning, API intent, or how we build (CI, review, hosting, stack) was discussed or changed; when as-built behaviour no longer matches Confluence space TTP; before finishing a feature or after brainstorming; or when the user mentions documentation, Decisions, Ideas, wiki, or Confluence.
 ---
 
 # Prompt Confluence updates (TTP)
@@ -24,6 +24,21 @@ Do **not** write:
 - Anything the code or config already shows
 
 Repo `AGENTS.md` / `docs/` stay the source of truth for **how agents write code**. Update those in the same change when they become wrong (`backend/docs/maintaining-docs.md`). This skill is the **wiki** half.
+
+## One fact, one home
+
+Never document a fact in Confluence that something generated already holds, because the copy will drift.
+
+| Fact | Home |
+| --- | --- |
+| What an endpoint accepts and returns (paths, headers, body, status codes, samples) | Swagger / OpenAPI |
+| Tables, columns, types, indexes | Migrations and schema |
+| Why the API or schema is shaped this way, cross-cutting API rules (cookie, error envelope) | Confluence |
+| What a table means for the product and how tables relate | Confluence (one Database design page, no column lists) |
+| Product rules and behaviour across many endpoints or tables | Confluence (feature hub and Decisions) |
+| A non-obvious rule inside one endpoint | The Decision page that owns the rule; name the endpoint in passing |
+
+Until Swagger exists, the existing API pages stay as the reference. Do not create new per-endpoint pages. Once Swagger is live, offer to retire the old ones (ask first).
 
 Jira is work to do (`jira-ticket`). Confluence is what we believe and why we build this way. An idea can need both; prompt each skill separately.
 
@@ -66,8 +81,8 @@ Prompt at the first natural pause after the points exist: end of a brainstorm, a
 - A product **thought** was explored but not locked
 - As-built behaviour, screens, or identity no longer match Overview
 - How the system is put together changed in a way a third person should know (layers, request path, auth, hosting) — as **why this shape**, not a file tour
-- Tables or relationships changed in meaning (database)
-- What an endpoint is **for**, who calls it, or why its contract looks like that (API)
+- Tables or relationships changed in **meaning** for the product (database); not a column or type change
+- A cross-cutting API rule changed (cookie, error envelope, status-code conventions), or why an endpoint's contract looks the way it does. The contract itself is Swagger's job
 - How we **build** changed (CI, review, Claude, hosting, a stack choice) — the thinking, not the YAML
 
 **Do not prompt for:** a routine lint/format fix, tests that do not change a contract, comments, explaining existing code with no new rule, or when the user already said skip docs this session. Do not offer a wiki page that copies coding rules from `AGENTS.md` / `docs/`. Do still prompt when an `AGENTS.md` or `docs/` edit is where a why / use-case / stack choice landed — that belongs on a conventions page, not a republish of the rules.
@@ -79,15 +94,49 @@ Skipping the prompt because the user did not mention docs is a miss. They should
 | Kind | Folder | Test |
 | --- | --- | --- |
 | **Overview** | Product | What the product **does today** for a user. Not a roadmap. Not a code walkthrough. |
-| **Decision** | Product / Decisions | Core rule is **locked**. An implementer should not re-open it. Lead with why. |
+| **Feature hub** | Product / Decisions | One per feature: the entry point that explains the whole feature and links its Decisions. Fixed template below. |
+| **Decision** | Product / Decisions | Core rule is **locked**. An implementer should not re-open it. Lead with why. A child of its feature hub. |
 | **Idea** | Product / Ideas | Not committed. Another approach is still on the table. |
 | **Later** section | On an existing Decision | Adjacent **hole of that same story** (e.g. admin exit on Exit a trip). |
 | **Architecture** | Architecture | Why the system is shaped this way (containers, request path, hosting). |
-| **Database** | Architecture | What the tables mean for the product; not SQL style guides. |
-| **API** | API | What the endpoint is for and the caller-facing contract. Title is the name; path in the body. Shared cookie/errors → Contract. |
+| **Database** | Architecture | What the tables mean for the product and how they relate; no column lists, no SQL style guides. |
+| **API** | API | Only the cross-cutting **Contract** page (cookie, error envelope, status codes). Per-endpoint contracts are Swagger's job. |
 | **Conventions** | Engineering conventions | Why we build this way (CI, review, stack). **Not** a copy of coding rules. |
 
-Do not dump brainstorms onto Overview, Architecture, Database, or API pages. Do not treat a Decision as shipped until the code matches. Promote Idea → Decision when the rule locks. Promote Decision → Overview/Architecture/API when it ships (Decision page can stay as “why”).
+Do not dump brainstorms onto Overview, Architecture, Database, or API pages. Do not treat a Decision as shipped until the code matches. Promote Idea → Decision when the rule locks. When it ships, flip the hub and Decisions to Shipped and update Overview; update Architecture or Database design only if the system's shape or a table's meaning changed (Decision pages stay as “why”).
+
+## Page templates (fixed format)
+
+Every page starts with a status line: `Status: Idea | Locked, not shipped | Shipped` · `Phase: P1 | P2 | …` · `Last updated: <date>`. Use the same headings, in the same order, for every feature so a reader always knows where to look. Skip a section only by writing "None".
+
+**Feature hub** (one per feature; Decisions are its child pages)
+
+1. Summary — what it is, in about three sentences
+2. Why and use-case — the problem and who it is for
+3. How it works — ASCII state or flow diagram plus a transitions table
+4. Rules at a glance — one line per rule, each linking its Decision page
+5. Edge cases — table of case → behaviour
+6. Not in this phase — P2 and Later items, linked to Jira
+7. Dependencies and risks
+8. Related — Overview, Architecture, Database design, Contract
+
+**Decision** (title is the rule stated plainly, not “Decision: …”)
+
+1. Decision — one sentence
+2. Why — the thinking and the problem
+3. Alternatives rejected, and why
+4. Consequences — what this makes easy or hard
+5. What the code alone would not tell a reader
+6. Later (not decided) — holes of this same story
+7. Related
+
+**Idea**
+
+1. Problem or wish
+2. Options, if any
+3. Explicitly “not committed”
+
+Label every page `feature-<name>` and `type-hub | type-decision | type-idea` so label search is an automatic index.
 
 ## Prompt shape (required)
 
@@ -126,9 +175,9 @@ Only after confirmation (and after interview answers, if you asked).
 1. Read [destinations.md](destinations.md). Fetch the latest page (`snapshotToken`) before editing.
 2. Search TTP for an existing page. Prefer update over a second page on the same topic.
 3. Classic pages, `contentWidth` wide. No Live Docs. ASCII diagrams in `pre` / text fences.
-4. Match the page you are changing: Decision pages stay “Not shipped” until the code exists and lead with why; API pages state purpose then the caller contract (path, typed request headers/body, meaning of fields, status codes, sample responses). Curl is optional as a demonstration of that contract, not a coding lesson. Titles have no path. Do not paste handler code or AGENTS.md.
+4. Use the template for the page kind (see Page templates). Decision pages stay “Locked, not shipped” until the code exists and lead with why. Do not write per-endpoint request/response contracts (Swagger holds them), column lists, handler code, or AGENTS.md.
 5. Link Related pages. Overview “Not built yet” should point at new Decisions; remove that line when the behaviour ships.
-6. When you **create** a catalogued page (API endpoint, Decision, Idea, architecture or conventions page), append its title and id to both `.cursor/skills/confluence-docs/` and `.claude/skills/confluence-docs/` `destinations.md` in the same change. Skip this for a Later bullet on an existing Decision.
+6. When you **create** a catalogued page (feature hub, Decision, Idea, architecture or conventions page), append its title and id to both `.cursor/skills/confluence-docs/` and `.claude/skills/confluence-docs/` `destinations.md` in the same change. Skip this for a Later bullet on an existing Decision.
 7. Reply with the page URL and what changed.
 
 If Confluence tools fail, paste the same points and say you could not write the wiki. Do not add a repo markdown substitute unless the user asks.
