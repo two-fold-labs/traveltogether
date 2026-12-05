@@ -25,7 +25,7 @@ export const TRIP_LIST_ROLE = {
 
 export type TripListRole = (typeof TRIP_LIST_ROLE)[keyof typeof TRIP_LIST_ROLE];
 
-export const ENDED_TRIP_STATUSES: readonly TripStatus[] = [
+export const FINAL_TRIP_STATUSES: readonly TripStatus[] = [
   TRIP_STATUS.COMPLETED,
   TRIP_STATUS.CANCELLED,
   TRIP_STATUS.EXPIRED,

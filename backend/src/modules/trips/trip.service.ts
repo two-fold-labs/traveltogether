@@ -17,7 +17,7 @@ import type { PublicLocation } from '#types/public-location.js';
 import { clampText } from '#utils/clamp-text.js';
 
 import {
-  ENDED_TRIP_STATUSES,
+  FINAL_TRIP_STATUSES,
   TRIP_ID_ALPHABET,
   TRIP_ID_MAX_ATTEMPTS,
   TRIP_ID_PREFIX,
@@ -273,7 +273,7 @@ const joinTrip = async (
     isTripOverdue(tripWithDestination.trip),
   );
 
-  if (ENDED_TRIP_STATUSES.includes(effectiveStatus)) {
+  if (FINAL_TRIP_STATUSES.includes(effectiveStatus)) {
     throw new ConflictError('This trip can no longer be joined.');
   }
 
