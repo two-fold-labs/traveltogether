@@ -25,6 +25,12 @@ export const TRIP_LIST_ROLE = {
 
 export type TripListRole = (typeof TRIP_LIST_ROLE)[keyof typeof TRIP_LIST_ROLE];
 
+export const ENDED_TRIP_STATUSES: readonly TripStatus[] = [
+  TRIP_STATUS.COMPLETED,
+  TRIP_STATUS.CANCELLED,
+  TRIP_STATUS.EXPIRED,
+];
+
 export const TRIP_ID_PREFIX = 'TT-';
 export const TRIP_ID_SUFFIX_LENGTH = 8;
 // Excludes look-alike characters: I, L, O, 0, 1.
