@@ -37,7 +37,13 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
   return (
     <Dialog
       open={open}
-      onClose={onDone}
+      onClose={(_event, reason) => {
+        // This is the only place the new trip's code is shown, so a stray
+        // backdrop click shouldn't dismiss it. Escape, Close and Done still do
+        if (reason !== 'backdropClick') {
+          onDone();
+        }
+      }}
       fullWidth
       maxWidth="sm"
       aria-labelledby="trip-summary-dialog-title"

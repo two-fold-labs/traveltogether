@@ -43,19 +43,18 @@ const useJoinTrip = () => {
         },
       });
     },
-    onSuccess: (_data, { tripId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: tripKeys.list(),
-          refetchType: 'all',
-        }),
-        // The user navigates away after joining. Mark the invite stale
-        // without refetching so "already joined" doesn't flash on this page
-        queryClient.invalidateQueries({
-          queryKey: tripKeys.invite(tripId),
-          refetchType: 'none',
-        }),
-      ]),
+    onSuccess: async (_data, { tripId }) => {
+      // Drop the cached invite so a later visit fetches it fresh and shows
+      // "already joined", not a stale join form. Removing (unlike
+      // invalidating) doesn't notify this page's observer, so nothing
+      // flashes before the call site navigates home
+      queryClient.removeQueries({ queryKey: tripKeys.invite(tripId) });
+
+      await queryClient.invalidateQueries({
+        queryKey: tripKeys.list(),
+        refetchType: 'all',
+      });
+    },
   });
 
   return mutation;
