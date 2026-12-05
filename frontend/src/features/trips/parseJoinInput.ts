@@ -1,4 +1,6 @@
-const TRIP_CODE_PATTERN = /^[A-Z0-9-]{1,12}$/;
+// Mirrors the backend TRIP_ID_PATTERN: `TT-` + 8 lookalike-safe characters
+// (no I, L, O, 0, 1). Keep in sync with backend trip.constants.ts.
+const TRIP_CODE_PATTERN = /^TT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
 
 const normalizeCode = (value: string): string | null => {
   let decoded = value;

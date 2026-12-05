@@ -4,6 +4,7 @@ import { useTripInvite } from '../hooks/useTripInvite';
 import InviteAlreadyJoined from './InviteAlreadyJoined';
 import InviteDetails from './InviteDetails';
 import InviteEnded from './InviteEnded';
+import InviteInvalidCode from './InviteInvalidCode';
 import InviteLoading from './InviteLoading';
 import InviteUnavailable from './InviteUnavailable';
 
@@ -19,8 +20,12 @@ const JoinInvite = ({ tripId }: JoinInviteProps) => {
     return <InviteLoading />;
   }
 
-  if (!tripId || (isError && (error.status === 404 || error.status === 422))) {
-    return <InviteUnavailable code={tripId ?? ''} />;
+  if (!tripId || (isError && error.status === 422)) {
+    return <InviteInvalidCode code={tripId ?? ''} />;
+  }
+
+  if (isError && error.status === 404) {
+    return <InviteUnavailable code={tripId} />;
   }
 
   if (isError || !data) {
