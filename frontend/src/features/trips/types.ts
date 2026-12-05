@@ -77,7 +77,7 @@ export interface Trip {
 export interface TripInvite {
   tripId: string;
   name: string;
-  arriveBy: string | null;
+  arriveBy: string;
   status: TripStatus;
   hostName: string;
   destination: TripDestination;
