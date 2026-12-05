@@ -35,19 +35,6 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
   const [role, setRole] = useState<TripListRole>('all');
 
-  // replace: switching tabs shouldn't add browser history entries
-  const handleTabChange = (next: TripTimeTab) => {
-    setSearchParams(
-      (params) => {
-        params.set(TRIP_TAB_PARAM, next);
-
-        return params;
-      },
-      { replace: true },
-    );
-  };
-
-  // TODO(TT-9): replace mock data with useTrips() (loading and error states)
   const { data, isError, isFetching, isLoading, refetch } = useTrips(tab, role);
 
   if (isError && !data) {
@@ -60,6 +47,18 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
       />
     );
   }
+
+  // replace: switching tabs shouldn't add browser history entries
+  const handleTabChange = (next: TripTimeTab) => {
+    setSearchParams(
+      (params) => {
+        params.set(TRIP_TAB_PARAM, next);
+
+        return params;
+      },
+      { replace: true },
+    );
+  };
 
   const trips = data?.trips ?? [];
 
