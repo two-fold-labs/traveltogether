@@ -1,16 +1,16 @@
 import Stack from '@mui/material/Stack';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { isTripOwner } from '../isTripOwner';
-import { getMockTrips } from '../mockTrips';
+import ErrorState from '@/components/ui/ErrorState';
+
+import type { TripListRole } from '../constants';
+import { useTrips } from '../hooks/useTrips';
 import {
   parseTripTimeTab,
   TRIP_TAB_PARAM,
-  type TripRoleFilter,
   type TripTimeTab,
 } from '../myTripsFilters';
-import { splitTripsByTime } from '../splitTripsByTime';
 import MyTripsHeader from './MyTripsHeader';
 import TripList from './TripList';
 import TripRoleChips from './TripRoleChips';
@@ -20,7 +20,7 @@ interface MyTripsProps {
   currentUserId: string;
 }
 
-const getEmptyMessage = (tab: TripTimeTab, role: TripRoleFilter) => {
+const getEmptyMessage = (tab: TripTimeTab, role: TripListRole) => {
   if (role !== 'all') {
     return `No ${tab} trips for this filter.`;
   }
@@ -33,7 +33,7 @@ const getEmptyMessage = (tab: TripTimeTab, role: TripRoleFilter) => {
 const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
-  const [role, setRole] = useState<TripRoleFilter>('all');
+  const [role, setRole] = useState<TripListRole>('all');
 
   // replace: switching tabs shouldn't add browser history entries
   const handleTabChange = (next: TripTimeTab) => {
@@ -48,16 +48,20 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   };
 
   // TODO(TT-9): replace mock data with useTrips() (loading and error states)
-  const trips = useMemo(() => getMockTrips(currentUserId), [currentUserId]);
-  const tripsByTime = useMemo(() => splitTripsByTime(trips), [trips]);
+  const { data, isError, isFetching, isLoading, refetch } = useTrips(tab, role);
 
-  const visibleTrips = tripsByTime[tab].filter((trip) => {
-    if (role === 'all') {
-      return true;
-    }
+  if (isError && !data) {
+    return (
+      <ErrorState
+        title="Can't load your trips"
+        message="Something went wrong while loading your trips. Try again in a moment."
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
+  }
 
-    return isTripOwner(currentUserId, trip) === (role === 'owner');
-  });
+  const trips = data?.trips ?? [];
 
   // TODO(TT-21): open the trip page from onViewTrip
   // TODO(TT-22): open the edit page from onEditTrip
@@ -66,22 +70,15 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
       <MyTripsHeader />
 
       <Stack spacing={3}>
-        <TripTimeTabs
-          value={tab}
-          counts={{
-            upcoming: tripsByTime.upcoming.length,
-            past: tripsByTime.past.length,
-          }}
-          onChange={handleTabChange}
-        />
+        <TripTimeTabs value={tab} onChange={handleTabChange} />
         <TripRoleChips value={role} onChange={setRole} />
       </Stack>
 
       <Stack component="section" aria-label={`${tab} trips`} spacing={3}>
         <TripList
           currentUserId={currentUserId}
-          trips={visibleTrips}
-          isLoading={false}
+          trips={trips}
+          isLoading={isLoading}
           emptyMessage={getEmptyMessage(tab, role)}
           onViewTrip={() => undefined}
           onEditTrip={() => undefined}

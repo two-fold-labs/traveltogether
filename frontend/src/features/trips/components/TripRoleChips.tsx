@@ -1,11 +1,12 @@
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 
-import { TRIP_ROLE_FILTERS, type TripRoleFilter } from '../myTripsFilters';
+import type { TripListRole } from '../constants';
+import { TRIP_ROLE_FILTERS } from '../myTripsFilters';
 
 interface TripRoleChipsProps {
-  value: TripRoleFilter;
-  onChange: (value: TripRoleFilter) => void;
+  value: TripListRole;
+  onChange: (value: TripListRole) => void;
 }
 
 const TripRoleChips = ({ value, onChange }: TripRoleChipsProps) => (

@@ -1,5 +1,6 @@
-export type TripTimeTab = 'upcoming' | 'past';
-export type TripRoleFilter = 'all' | 'owner' | 'participant';
+import type { TripListRole, TripListView } from './constants';
+
+export type TripTimeTab = Exclude<TripListView, 'active'>;
 
 export const TRIP_TIME_TABS = [
   { value: 'upcoming', label: 'Upcoming' },
@@ -19,4 +20,4 @@ export const TRIP_ROLE_FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'owner', label: 'Owner' },
   { value: 'participant', label: 'Participant' },
-] as const satisfies readonly { value: TripRoleFilter; label: string }[];
+] as const satisfies readonly { value: TripListRole; label: string }[];

@@ -5,11 +5,10 @@ import { TRIP_TIME_TABS, type TripTimeTab } from '../myTripsFilters';
 
 interface TripTimeTabsProps {
   value: TripTimeTab;
-  counts: Record<TripTimeTab, number>;
   onChange: (value: TripTimeTab) => void;
 }
 
-const TripTimeTabs = ({ value, counts, onChange }: TripTimeTabsProps) => (
+const TripTimeTabs = ({ value, onChange }: TripTimeTabsProps) => (
   <ToggleButtonGroup
     exclusive
     fullWidth
@@ -25,7 +24,7 @@ const TripTimeTabs = ({ value, counts, onChange }: TripTimeTabsProps) => (
         value={tab}
         className="m-0 h-10 rounded-xl border-0 text-xs font-bold text-muted-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
       >
-        {label} ({counts[tab]})
+        {label}
       </ToggleButton>
     ))}
   </ToggleButtonGroup>
