@@ -72,7 +72,7 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
           className="flex items-center gap-1.5"
         >
           <Icon name="calendarCheck" className="shrink-0" />
-          {formatDateTime(trip.arriveBy) || 'No arrival time'}
+          {formatDateTime(trip.arriveBy)}
         </Typography>
       </Stack>
 
