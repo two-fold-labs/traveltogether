@@ -5,9 +5,9 @@ import Typography from '@mui/material/Typography';
 import { Icon } from '@/components/ui/Icon';
 import { formatDateTime, formatRelativeTime } from '@/lib/formatDate';
 
+import { FINAL_TRIP_STATUSES } from '../constants';
 import { isTripOwner } from '../isTripOwner';
-import { isTripPast } from '../isTripPast';
-import type { Trip } from '../types';
+import type { Trip, TripStatus } from '../types';
 import TripRouteStats from './TripRouteStats';
 
 interface TripCardProps {
@@ -22,11 +22,19 @@ const BADGE_CLASS =
 const BRAND_BADGE_CLASS = `${BADGE_CLASS} border-transparent bg-primary/15 text-primary`;
 const MUTED_BADGE_CLASS = `${BADGE_CLASS} border-border bg-background text-muted-foreground`;
 
+const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
+  active: 'Live',
+  created: 'Upcoming',
+  cancelled: 'Cancelled',
+  completed: 'Completed',
+  expired: 'Expired',
+};
+
 const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
   const relativeTime = formatRelativeTime(trip.arriveBy);
   const isOwner = isTripOwner(currentUserId, trip);
-  const isPast = isTripPast(trip);
-  const timingLabel = isPast ? 'Completed' : 'Upcoming';
+  const isPast = FINAL_TRIP_STATUSES.includes(trip.status);
+  const statusLabel = TRIP_STATUS_LABEL[trip.status];
 
   return (
     <Stack
@@ -41,7 +49,7 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
             component="span"
             className={isPast ? MUTED_BADGE_CLASS : BRAND_BADGE_CLASS}
           >
-            {relativeTime ? `${timingLabel} • ${relativeTime}` : timingLabel}
+            {relativeTime ? `${statusLabel} • ${relativeTime}` : statusLabel}
           </Typography>
           <Typography
             variant="badge"
