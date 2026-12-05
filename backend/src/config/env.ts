@@ -26,6 +26,18 @@ function port(name: string, fallback: number): number {
   return parsed;
 }
 
+function nonNegativeInteger(name: string): number {
+  const value = required(name);
+
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new Error(`${name} must be a non-negative whole number`);
+  }
+
+  return parsed;
+}
+
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const databaseUrl = required('DATABASE_URL');
 
@@ -54,4 +66,5 @@ export const env = {
   databaseUrl,
   googleApiKey: required('GOOGLE_API_KEY'),
   jwtSecret: required('JWT_SECRET'),
+  overdueGraceHours: nonNegativeInteger('OVERDUE_GRACE_HOURS'),
 } as const;

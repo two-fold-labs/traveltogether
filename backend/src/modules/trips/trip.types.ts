@@ -6,7 +6,7 @@ export type TripRow = {
   id: string;
   trip_id: string;
   name: string;
-  arrive_by: Date | null;
+  arrive_by: Date;
   status: TripStatus;
   created_at: Date;
   started_at: Date | null;
@@ -29,6 +29,10 @@ export type TripWithDestinationRow = TripRow & {
   location_address: string | null;
   location_latitude: string;
   location_longitude: string;
+};
+
+export type TripListRow = TripWithDestinationRow & {
+  is_overdue: boolean;
 };
 
 export type TripWithDestinationAndHostRow = TripWithDestinationRow & {
@@ -55,7 +59,7 @@ export type PublicParticipant = {
 export type PublicTrip = {
   tripId: string;
   name: string;
-  arriveBy: Date | null;
+  arriveBy: Date;
   status: TripStatus;
   createdAt: Date;
   destination: PublicLocation;
@@ -69,7 +73,7 @@ export type PublicTripList = {
 export type PublicTripInvite = {
   tripId: string;
   name: string;
-  arriveBy: Date | null;
+  arriveBy: Date;
   status: TripStatus;
   hostName: string;
   destination: PublicLocation;
