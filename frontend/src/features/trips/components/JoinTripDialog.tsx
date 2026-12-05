@@ -68,8 +68,8 @@ const JoinTripDialog = ({ open, onClose }: JoinTripDialogProps) => {
               Join existing trip
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Enter a trip code or paste a join link. You&apos;ll preview the trip
-              before joining.
+              Enter a trip code or paste a join link. You&apos;ll preview the
+              trip before joining.
             </Typography>
           </Stack>
           <IconButton aria-label="Close" onClick={handleClose} size="small">

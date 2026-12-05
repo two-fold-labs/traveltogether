@@ -27,11 +27,7 @@ const copyText = async (value: string) => {
 const FEEDBACK_RESET_MS = 2000;
 
 type Feedback =
-  | 'codeCopied'
-  | 'codeFailed'
-  | 'linkShared'
-  | 'linkCopied'
-  | 'linkFailed';
+  'codeCopied' | 'codeFailed' | 'linkShared' | 'linkCopied' | 'linkFailed';
 
 const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
   const [feedback, setFeedback] = useState<Feedback | undefined>();
@@ -162,7 +158,9 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
             </Stack>
             <Button
               variant="subtle"
-              startIcon={<Icon name={feedback === 'codeCopied' ? 'check' : 'copy'} />}
+              startIcon={
+                <Icon name={feedback === 'codeCopied' ? 'check' : 'copy'} />
+              }
               onClick={() => void handleCopy()}
               className="shrink-0"
             >
@@ -171,7 +169,8 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
           </Stack>
 
           <Typography variant="body2" color="text.secondary">
-            Share this code, or send the join link so friends can open the invite.
+            Share this code, or send the join link so friends can open the
+            invite.
           </Typography>
 
           <Stack direction="row" spacing={2}>
@@ -179,7 +178,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
               variant="subtle"
               fullWidth
               className="h-12 rounded-2xl"
-              startIcon={(
+              startIcon={
                 <Icon
                   name={
                     feedback === 'linkShared' || feedback === 'linkCopied'
@@ -187,7 +186,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
                       : 'shareNodes'
                   }
                 />
-              )}
+              }
               onClick={() => void handleShare()}
             >
               {shareLabel ?? 'Share link'}
