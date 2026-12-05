@@ -71,7 +71,7 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
             Arrive
           </Typography>
           <Typography variant="body1" component="dd" className="font-semibold">
-            {formatDateTime(trip.arriveBy) || 'No arrival time'}
+            {formatDateTime(trip.arriveBy)}
           </Typography>
         </div>
         <div>

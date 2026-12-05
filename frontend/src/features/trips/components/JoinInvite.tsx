@@ -1,5 +1,6 @@
 import ErrorState from '@/components/ui/ErrorState';
 
+import { FINAL_TRIP_STATUSES } from '../constants';
 import { useTripInvite } from '../hooks/useTripInvite';
 import InviteAlreadyJoined from './InviteAlreadyJoined';
 import InviteDetails from './InviteDetails';
@@ -40,7 +41,7 @@ const JoinInvite = ({ tripId }: JoinInviteProps) => {
     );
   }
 
-  if (data.trip.status === 'ended') {
+  if (FINAL_TRIP_STATUSES.includes(data.trip.status)) {
     return <InviteEnded tripName={data.trip.name} />;
   }
 

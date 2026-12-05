@@ -75,7 +75,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
             {trip.name}
           </Typography>
           <Typography variant="body2" className="text-brand-100">
-            {formatDateTime(trip.arriveBy) || 'No arrival time'}
+            {formatDateTime(trip.arriveBy)}
           </Typography>
         </Stack>
 
