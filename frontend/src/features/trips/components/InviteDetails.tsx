@@ -109,6 +109,7 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
             onChange={(next) => {
               setStartingPoint(next);
               setStartingPointError(undefined);
+              mutation.reset();
             }}
             error={startingPointError}
           />

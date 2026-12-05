@@ -3,7 +3,7 @@ import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
@@ -24,42 +24,90 @@ const copyText = async (value: string) => {
   await navigator.clipboard.writeText(value);
 };
 
+const FEEDBACK_RESET_MS = 2000;
+
+type Feedback =
+  | 'codeCopied'
+  | 'codeFailed'
+  | 'linkShared'
+  | 'linkCopied'
+  | 'linkFailed';
+
 const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
-  const [copied, setCopied] = useState(false);
-  const [shared, setShared] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | undefined>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   if (!trip) {
     return null;
   }
 
+  const flash = (next: Feedback) => {
+    clearTimeout(timerRef.current);
+    setFeedback(next);
+    timerRef.current = setTimeout(
+      () => setFeedback(undefined),
+      FEEDBACK_RESET_MS,
+    );
+  };
+
   const handleCopy = async () => {
     try {
       await copyText(trip.tripId);
-      setCopied(true);
+      flash('codeCopied');
     } catch {
-      setCopied(false);
+      flash('codeFailed');
     }
   };
 
   const handleShare = async () => {
     const url = inviteUrl(trip.tripId);
 
-    try {
-      await navigator.share({ title: trip.name, url });
-      setShared(true);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        return;
-      }
-
+    if (typeof navigator.share === 'function') {
       try {
-        await copyText(url);
-        setShared(true);
-      } catch {
-        setShared(false);
+        await navigator.share({ title: trip.name, url });
+        flash('linkShared');
+
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
       }
     }
+
+    try {
+      await copyText(url);
+      flash('linkCopied');
+    } catch {
+      flash('linkFailed');
+    }
   };
+
+  const labels: Partial<Record<Feedback, string>> = {
+    codeCopied: 'Copied',
+    codeFailed: "Couldn't copy",
+    linkShared: 'Shared',
+    linkCopied: 'Link copied',
+    linkFailed: "Couldn't share",
+  };
+  const feedbackLabel = feedback ? labels[feedback] : undefined;
+  const codeLabel =
+    feedback === 'codeCopied' || feedback === 'codeFailed'
+      ? feedbackLabel
+      : undefined;
+  const shareLabel =
+    feedback === 'linkShared' ||
+    feedback === 'linkCopied' ||
+    feedback === 'linkFailed'
+      ? feedbackLabel
+      : undefined;
 
   return (
     <Dialog
@@ -106,7 +154,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
           <Stack direction="row" spacing={2} className="items-center">
             <Stack spacing={0.5} className="min-w-0 flex-1">
               <Typography variant="overline" color="text.secondary">
-                Trip ID
+                Trip code
               </Typography>
               <Typography variant="h3" component="p" className="tracking-wide">
                 {trip.tripId}
@@ -114,16 +162,16 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
             </Stack>
             <Button
               variant="subtle"
-              startIcon={<Icon name={copied ? 'check' : 'copy'} />}
+              startIcon={<Icon name={feedback === 'codeCopied' ? 'check' : 'copy'} />}
               onClick={() => void handleCopy()}
               className="shrink-0"
             >
-              {copied ? 'Copied' : 'Copy ID'}
+              {codeLabel ?? 'Copy code'}
             </Button>
           </Stack>
 
           <Typography variant="body2" color="text.secondary">
-            Share this ID, or send the join link so friends can open the invite.
+            Share this code, or send the join link so friends can open the invite.
           </Typography>
 
           <Stack direction="row" spacing={2}>
@@ -131,10 +179,18 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
               variant="subtle"
               fullWidth
               className="h-12 rounded-2xl"
-              startIcon={<Icon name={shared ? 'check' : 'shareNodes'} />}
+              startIcon={(
+                <Icon
+                  name={
+                    feedback === 'linkShared' || feedback === 'linkCopied'
+                      ? 'check'
+                      : 'shareNodes'
+                  }
+                />
+              )}
               onClick={() => void handleShare()}
             >
-              {shared ? 'Shared' : 'Share link'}
+              {shareLabel ?? 'Share link'}
             </Button>
             <Button
               variant="contained"

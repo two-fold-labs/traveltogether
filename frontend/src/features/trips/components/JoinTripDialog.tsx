@@ -23,8 +23,6 @@ const JoinTripDialog = ({ open, onClose }: JoinTripDialogProps) => {
   const [error, setError] = useState<string | undefined>();
 
   const handleClose = () => {
-    setValue('');
-    setError(undefined);
     onClose();
   };
 
@@ -48,6 +46,14 @@ const JoinTripDialog = ({ open, onClose }: JoinTripDialogProps) => {
       fullWidth
       maxWidth="xs"
       aria-labelledby="join-trip-dialog-title"
+      slotProps={{
+        transition: {
+          onExited: () => {
+            setValue('');
+            setError(undefined);
+          },
+        },
+      }}
     >
       <Stack spacing={4} className="p-5">
         <Stack direction="row" spacing={2} className="items-start">
@@ -62,8 +68,8 @@ const JoinTripDialog = ({ open, onClose }: JoinTripDialogProps) => {
               Join existing trip
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Enter an invite code or paste a join link. Continue does not add
-              you yet.
+              Enter a trip code or paste a join link. You&apos;ll preview the trip
+              before joining.
             </Typography>
           </Stack>
           <IconButton aria-label="Close" onClick={handleClose} size="small">
