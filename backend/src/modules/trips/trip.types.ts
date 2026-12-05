@@ -6,7 +6,7 @@ export type TripRow = {
   id: string;
   trip_id: string;
   name: string;
-  arrive_by: Date | null;
+  arrive_by: Date;
   status: TripStatus;
   created_at: Date;
   started_at: Date | null;
@@ -55,7 +55,7 @@ export type PublicParticipant = {
 export type PublicTrip = {
   tripId: string;
   name: string;
-  arriveBy: Date | null;
+  arriveBy: Date;
   status: TripStatus;
   createdAt: Date;
   destination: PublicLocation;
@@ -69,7 +69,7 @@ export type PublicTripList = {
 export type PublicTripInvite = {
   tripId: string;
   name: string;
-  arriveBy: Date | null;
+  arriveBy: Date;
   status: TripStatus;
   hostName: string;
   destination: PublicLocation;

@@ -1,7 +1,9 @@
 export const TRIP_STATUS = {
   CREATED: 'created',
-  STARTED: 'started',
-  ENDED: 'ended',
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  EXPIRED: 'expired',
 } as const;
 
 export type TripStatus = (typeof TRIP_STATUS)[keyof typeof TRIP_STATUS];

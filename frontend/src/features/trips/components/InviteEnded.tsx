@@ -5,8 +5,9 @@ interface InviteEndedProps {
 }
 
 const InviteEnded = ({ tripName }: InviteEndedProps) => (
-  <InviteMessage title="This trip has ended">
-    You can&apos;t join {tripName} because it has already ended.
+  <InviteMessage title="This trip is no longer available">
+    You can&apos;t join {tripName} anymore. It may have ended, been cancelled or
+    expired.
   </InviteMessage>
 );
 
