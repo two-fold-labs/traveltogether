@@ -6,6 +6,7 @@ import {
   LOCATION_ADDRESS_MAX_LENGTH,
   LOCATION_NAME_MAX_LENGTH,
 } from '#constants/location.constants.js';
+import { MS_PER_HOUR } from '#constants/time.constants.js';
 import {
   ConflictError,
   NotFoundError,
@@ -239,29 +240,32 @@ const joinTrip = async (
     throw new NotFoundError('Trip not found.');
   }
 
+  const existing = await tripRepository.findTripParticipantByTripRowIdAndUserId(
+    tripWithDestination.trip.id,
+    userId,
+  );
+
+  if (existing) {
+    return toJoinTripResult(tripWithDestination, false);
+  }
+
+  // Status is from the read before the transaction below. Re-fetch and lock
+  // the trip row inside it when end-trip can run concurrently with join.
+  const tripStatus = tripWithDestination.trip.status;
+  const tripArriveBy = tripWithDestination.trip.arrive_by;
+
+  if (
+    tripStatus === TRIP_STATUS.CANCELLED ||
+    tripStatus === TRIP_STATUS.COMPLETED ||
+    tripStatus === TRIP_STATUS.EXPIRED ||
+    (tripStatus === TRIP_STATUS.CREATED &&
+      Date.now() >=
+        tripArriveBy.getTime() + env.overdueGraceHours * MS_PER_HOUR)
+  ) {
+    throw new ConflictError('This trip can no longer be joined.');
+  }
+
   return withTransaction(async () => {
-    const existing =
-      await tripRepository.findTripParticipantByTripRowIdAndUserId(
-        tripWithDestination.trip.id,
-        userId,
-      );
-
-    if (existing) {
-      return toJoinTripResult(tripWithDestination, false);
-    }
-
-    // Status is from the read before this transaction. Re-fetch and lock the
-    // trip row here when end-trip can run concurrently with join.
-    const tripStatus = tripWithDestination.trip.status;
-
-    if (
-      tripStatus === TRIP_STATUS.COMPLETED ||
-      tripStatus === TRIP_STATUS.CANCELLED ||
-      tripStatus === TRIP_STATUS.EXPIRED
-    ) {
-      throw new ConflictError('This trip has ended.');
-    }
-
     const location = await tripRepository.insertLocation({
       name: sourceLocation.name,
       address: sourceLocation.address,
