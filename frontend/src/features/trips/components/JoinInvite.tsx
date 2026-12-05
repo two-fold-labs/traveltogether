@@ -48,7 +48,8 @@ const JoinInvite = ({ tripId }: JoinInviteProps) => {
     return <InviteAlreadyJoined tripName={data.trip.name} />;
   }
 
-  return <InviteDetails trip={data.trip} />;
+  // Keyed so mutation and form state reset when :tripId changes on the same route.
+  return <InviteDetails key={data.trip.tripId} trip={data.trip} />;
 };
 
 export default JoinInvite;

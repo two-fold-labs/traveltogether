@@ -3,12 +3,12 @@ import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
 import { joinTripPath } from '@/lib/routes';
 
+import { useShareFeedback } from '../hooks/useShareFeedback';
 import { type Trip } from '../types';
 
 interface TripSummaryDialogProps {
@@ -20,90 +20,19 @@ interface TripSummaryDialogProps {
 const inviteUrl = (tripId: string) =>
   `${window.location.origin}${joinTripPath(tripId)}`;
 
-const copyText = async (value: string) => {
-  await navigator.clipboard.writeText(value);
-};
-
-const FEEDBACK_RESET_MS = 2000;
-
-type Feedback =
-  'codeCopied' | 'codeFailed' | 'linkShared' | 'linkCopied' | 'linkFailed';
-
 const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
-  const [feedback, setFeedback] = useState<Feedback | undefined>();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(
-    () => () => {
-      clearTimeout(timerRef.current);
-    },
-    [],
-  );
+  const {
+    copyCode,
+    shareLink,
+    codeLabel,
+    linkLabel,
+    codeSucceeded,
+    linkSucceeded,
+  } = useShareFeedback();
 
   if (!trip) {
     return null;
   }
-
-  const flash = (next: Feedback) => {
-    clearTimeout(timerRef.current);
-    setFeedback(next);
-    timerRef.current = setTimeout(
-      () => setFeedback(undefined),
-      FEEDBACK_RESET_MS,
-    );
-  };
-
-  const handleCopy = async () => {
-    try {
-      await copyText(trip.tripId);
-      flash('codeCopied');
-    } catch {
-      flash('codeFailed');
-    }
-  };
-
-  const handleShare = async () => {
-    const url = inviteUrl(trip.tripId);
-
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: trip.name, url });
-        flash('linkShared');
-
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
-          return;
-        }
-      }
-    }
-
-    try {
-      await copyText(url);
-      flash('linkCopied');
-    } catch {
-      flash('linkFailed');
-    }
-  };
-
-  const labels: Partial<Record<Feedback, string>> = {
-    codeCopied: 'Copied',
-    codeFailed: "Couldn't copy",
-    linkShared: 'Shared',
-    linkCopied: 'Link copied',
-    linkFailed: "Couldn't share",
-  };
-  const feedbackLabel = feedback ? labels[feedback] : undefined;
-  const codeLabel =
-    feedback === 'codeCopied' || feedback === 'codeFailed'
-      ? feedbackLabel
-      : undefined;
-  const shareLabel =
-    feedback === 'linkShared' ||
-    feedback === 'linkCopied' ||
-    feedback === 'linkFailed'
-      ? feedbackLabel
-      : undefined;
 
   return (
     <Dialog
@@ -158,10 +87,8 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
             </Stack>
             <Button
               variant="subtle"
-              startIcon={
-                <Icon name={feedback === 'codeCopied' ? 'check' : 'copy'} />
-              }
-              onClick={() => void handleCopy()}
+              startIcon={<Icon name={codeSucceeded ? 'check' : 'copy'} />}
+              onClick={() => void copyCode(trip.tripId)}
               className="shrink-0"
             >
               {codeLabel ?? 'Copy code'}
@@ -178,18 +105,15 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
               variant="subtle"
               fullWidth
               className="h-12 rounded-2xl"
-              startIcon={
-                <Icon
-                  name={
-                    feedback === 'linkShared' || feedback === 'linkCopied'
-                      ? 'check'
-                      : 'shareNodes'
-                  }
-                />
+              startIcon={<Icon name={linkSucceeded ? 'check' : 'shareNodes'} />}
+              onClick={() =>
+                void shareLink({
+                  title: trip.name,
+                  url: inviteUrl(trip.tripId),
+                })
               }
-              onClick={() => void handleShare()}
             >
-              {shareLabel ?? 'Share link'}
+              {linkLabel ?? 'Share link'}
             </Button>
             <Button
               variant="contained"
