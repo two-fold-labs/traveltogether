@@ -49,8 +49,11 @@ const useJoinTrip = () => {
           queryKey: tripKeys.list(),
           refetchType: 'all',
         }),
+        // The user navigates away after joining. Mark the invite stale
+        // without refetching so "already joined" doesn't flash on this page
         queryClient.invalidateQueries({
           queryKey: tripKeys.invite(tripId),
+          refetchType: 'none',
         }),
       ]),
   });
