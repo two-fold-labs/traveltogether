@@ -3,11 +3,10 @@ import { getDb } from '#config/db.js';
 import { TRIP_LIST_LIMIT, type TripListView } from './trip.constants.js';
 import type {
   LocationRow,
-  TripListRow,
   TripParticipantRow,
   TripRow,
   TripWithDestinationAndHostRow,
-  TripWithDestinationRow,
+  TripWithDestinationAndOverdueRow,
 } from './trip.types.js';
 
 interface InsertLocationInput {
@@ -99,7 +98,14 @@ const insertTripParticipant = async ({
   return result.rows[0];
 };
 
-const toTripWithLocation = (row: TripWithDestinationRow) => {
+// A `created` trip past arrive_by + grace is overdue. The service reports it
+// with the effective status `expired`. Evaluated by the database so every
+// query uses the same clock. graceHoursParam is a placeholder such as '$2',
+// never user input.
+const overdueCondition = (graceHoursParam: string) =>
+  `(t.status = 'created' AND now() >= t.arrive_by + make_interval(hours => ${graceHoursParam}))`;
+
+const toTripWithLocation = (row: TripWithDestinationAndOverdueRow) => {
   const trip: TripRow = {
     id: row.id,
     trip_id: row.trip_id,
@@ -121,13 +127,16 @@ const toTripWithLocation = (row: TripWithDestinationRow) => {
     longitude: row.location_longitude,
   };
 
-  return { trip, location };
+  return { trip, location, isOverdue: row.is_overdue };
 };
 
-const findTripWithDestinationByTripId = async (tripId: string) => {
+const findTripWithDestinationByTripId = async (
+  tripId: string,
+  overdueGraceHours: number,
+) => {
   const db = getDb();
 
-  const result = await db.query<TripWithDestinationRow>(
+  const result = await db.query<TripWithDestinationAndOverdueRow>(
     `SELECT
        t.id, t.trip_id, t.name, t.arrive_by, t.status, t.created_at,
        t.started_at, t.ended_at, t.destination_location_id, t.created_by,
@@ -135,11 +144,12 @@ const findTripWithDestinationByTripId = async (tripId: string) => {
        l.name AS location_name,
        l.address AS location_address,
        l.latitude AS location_latitude,
-       l.longitude AS location_longitude
+       l.longitude AS location_longitude,
+       ${overdueCondition('$2')} AS is_overdue
      FROM trips t
      INNER JOIN locations l ON l.id = t.destination_location_id
      WHERE t.trip_id = $1`,
-    [tripId],
+    [tripId, overdueGraceHours],
   );
 
   const row = result.rows[0];
@@ -151,7 +161,10 @@ const findTripWithDestinationByTripId = async (tripId: string) => {
   return toTripWithLocation(row);
 };
 
-const findTripWithDestinationAndHostByTripId = async (tripId: string) => {
+const findTripWithDestinationAndHostByTripId = async (
+  tripId: string,
+  overdueGraceHours: number,
+) => {
   const db = getDb();
 
   const result = await db.query<TripWithDestinationAndHostRow>(
@@ -163,6 +176,7 @@ const findTripWithDestinationAndHostByTripId = async (tripId: string) => {
        l.address AS location_address,
        l.latitude AS location_latitude,
        l.longitude AS location_longitude,
+       ${overdueCondition('$2')} AS is_overdue,
        u.name AS host_name
      FROM trips t
      INNER JOIN locations l ON l.id = t.destination_location_id
@@ -175,7 +189,7 @@ const findTripWithDestinationAndHostByTripId = async (tripId: string) => {
      ) owner ON true
      LEFT JOIN users u ON u.id = owner.user_id
      WHERE t.trip_id = $1`,
-    [tripId],
+    [tripId, overdueGraceHours],
   );
 
   const row = result.rows[0];
@@ -235,8 +249,7 @@ const findTripParticipantsByTripRowIds = async (tripRowIds: string[]) => {
 
 // Trips the user participates in, not only the ones they created.
 // view: undefined returns every trip. isOwner: null means any role.
-// A `created` trip past arrive_by + grace counts as past; is_overdue flags it
-// so the service can return it with the effective status `expired`.
+// An overdue trip (see overdueCondition) counts as past.
 const findTripsWithDestinationByUserId = async (
   userId: string,
   view: TripListView | undefined,
@@ -252,7 +265,7 @@ const findTripsWithDestinationByUserId = async (
                   t.id, t.trip_id, t.name, t.arrive_by, t.status, t.created_at, t.started_at, t.ended_at,
                   t.created_by, t.destination_location_id, l.id AS location_id, l.name AS location_name,
                   l.address AS location_address, l.latitude AS location_latitude, l.longitude AS location_longitude,
-                  (t.status = 'created' AND now() >= t.arrive_by + make_interval(hours => $4)) AS is_overdue
+                  ${overdueCondition('$4')} AS is_overdue
                 FROM trips t
                 INNER JOIN locations l ON l.id = t.destination_location_id
                 WHERE EXISTS (
@@ -263,10 +276,10 @@ const findTripsWithDestinationByUserId = async (
                 AND (
                   $2::text IS NULL
                   OR ($2 = 'active' AND t.status = 'active')
-                  OR ($2 = 'upcoming' AND t.status = 'created' AND now() < t.arrive_by + make_interval(hours => $4))
+                  OR ($2 = 'upcoming' AND t.status = 'created' AND NOT ${overdueCondition('$4')})
                   OR ($2 = 'past' AND (
                        t.status IN ('completed', 'cancelled', 'expired')
-                       OR (t.status = 'created' AND now() >= t.arrive_by + make_interval(hours => $4))
+                       OR ${overdueCondition('$4')}
                      ))
                 )
                 ORDER BY
@@ -282,12 +295,12 @@ const findTripsWithDestinationByUserId = async (
     TRIP_LIST_LIMIT,
   ];
 
-  const result = await db.query<TripListRow>(text, values);
+  const result = await db.query<TripWithDestinationAndOverdueRow>(
+    text,
+    values,
+  );
 
-  return result.rows.map((row) => ({
-    ...toTripWithLocation(row),
-    isOverdue: row.is_overdue,
-  }));
+  return result.rows.map(toTripWithLocation);
 };
 
 export {
