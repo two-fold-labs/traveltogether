@@ -1,6 +1,11 @@
 import { getDb } from '#config/db.js';
 
-import { TRIP_LIST_LIMIT, type TripListView } from './trip.constants.js';
+import {
+  FINAL_TRIP_STATUSES,
+  TRIP_LIST_LIMIT,
+  TRIP_STATUS,
+  type TripListView,
+} from './trip.constants.js';
 import type {
   LocationRow,
   TripParticipantRow,
@@ -100,10 +105,10 @@ const insertTripParticipant = async ({
 
 // A `created` trip past arrive_by + grace is overdue. The service reports it
 // with the effective status `expired`. Evaluated by the database so every
-// query uses the same clock. graceHoursParam is a placeholder such as '$2',
-// never user input.
-const overdueCondition = (graceHoursParam: string) =>
-  `(t.status = 'created' AND now() >= t.arrive_by + make_interval(hours => ${graceHoursParam}))`;
+// query uses the same clock. Both arguments are placeholders such as '$2',
+// never user input; the caller binds the grace hours and TRIP_STATUS.CREATED.
+const overdueCondition = (graceHoursParam: string, createdStatusParam: string) =>
+  `(t.status = ${createdStatusParam} AND now() >= t.arrive_by + make_interval(hours => ${graceHoursParam}))`;
 
 const toTripWithLocation = (row: TripWithDestinationAndOverdueRow) => {
   const trip: TripRow = {
@@ -145,11 +150,11 @@ const findTripWithDestinationByTripId = async (
        l.address AS location_address,
        l.latitude AS location_latitude,
        l.longitude AS location_longitude,
-       ${overdueCondition('$2')} AS is_overdue
+       ${overdueCondition('$2', '$3')} AS is_overdue
      FROM trips t
      INNER JOIN locations l ON l.id = t.destination_location_id
      WHERE t.trip_id = $1`,
-    [tripId, overdueGraceHours],
+    [tripId, overdueGraceHours, TRIP_STATUS.CREATED],
   );
 
   const row = result.rows[0];
@@ -176,7 +181,7 @@ const findTripWithDestinationAndHostByTripId = async (
        l.address AS location_address,
        l.latitude AS location_latitude,
        l.longitude AS location_longitude,
-       ${overdueCondition('$2')} AS is_overdue,
+       ${overdueCondition('$2', '$3')} AS is_overdue,
        u.name AS host_name
      FROM trips t
      INNER JOIN locations l ON l.id = t.destination_location_id
@@ -189,7 +194,7 @@ const findTripWithDestinationAndHostByTripId = async (
      ) owner ON true
      LEFT JOIN users u ON u.id = owner.user_id
      WHERE t.trip_id = $1`,
-    [tripId, overdueGraceHours],
+    [tripId, overdueGraceHours, TRIP_STATUS.CREATED],
   );
 
   const row = result.rows[0];
@@ -258,14 +263,14 @@ const findTripsWithDestinationByUserId = async (
 ) => {
   const db = getDb();
 
-  // Status and view names below are SQL literals; they must match
-  // TRIP_STATUS and TRIP_LIST_VIEW.
+  // View names below are SQL literals; they must match TRIP_LIST_VIEW.
+  // Statuses are bound: $6 created, $7 active, $8 FINAL_TRIP_STATUSES.
   // Past: most recent first. Every other view: soonest arrival first.
   const text = `SELECT
                   t.id, t.trip_id, t.name, t.arrive_by, t.status, t.created_at, t.started_at, t.ended_at,
                   t.created_by, t.destination_location_id, l.id AS location_id, l.name AS location_name,
                   l.address AS location_address, l.latitude AS location_latitude, l.longitude AS location_longitude,
-                  ${overdueCondition('$4')} AS is_overdue
+                  ${overdueCondition('$4', '$6')} AS is_overdue
                 FROM trips t
                 INNER JOIN locations l ON l.id = t.destination_location_id
                 WHERE EXISTS (
@@ -275,11 +280,11 @@ const findTripsWithDestinationByUserId = async (
                 )
                 AND (
                   $2::text IS NULL
-                  OR ($2 = 'active' AND t.status = 'active')
-                  OR ($2 = 'upcoming' AND t.status = 'created' AND NOT ${overdueCondition('$4')})
+                  OR ($2 = 'active' AND t.status = $7)
+                  OR ($2 = 'upcoming' AND t.status = $6 AND NOT ${overdueCondition('$4', '$6')})
                   OR ($2 = 'past' AND (
-                       t.status IN ('completed', 'cancelled', 'expired')
-                       OR ${overdueCondition('$4')}
+                       t.status = ANY($8::text[])
+                       OR ${overdueCondition('$4', '$6')}
                      ))
                 )
                 ORDER BY
@@ -293,6 +298,9 @@ const findTripsWithDestinationByUserId = async (
     isOwner,
     overdueGraceHours,
     TRIP_LIST_LIMIT,
+    TRIP_STATUS.CREATED,
+    TRIP_STATUS.ACTIVE,
+    FINAL_TRIP_STATUSES,
   ];
 
   const result = await db.query<TripWithDestinationAndOverdueRow>(
