@@ -2,9 +2,9 @@ import Stack from '@mui/material/Stack';
 
 import ErrorState from '@/components/ui/ErrorState';
 
+import { TRIP_LIST_VIEW } from '../constants';
 import { useTrips } from '../hooks/useTrips';
-import { isTripExpired } from '../isTripExpired';
-import LiveTripCard from './LiveTripCard';
+import LiveTrips from './LiveTrips';
 import UpcomingTrips from './UpcomingTrips';
 
 interface TripsOverviewProps {
@@ -12,43 +12,46 @@ interface TripsOverviewProps {
 }
 
 const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
-  const { data, isPending, isError, refetch, isFetching } = useTrips();
+  const active = useTrips(TRIP_LIST_VIEW.ACTIVE);
+  const upcoming = useTrips(TRIP_LIST_VIEW.UPCOMING);
 
-  // Only when there is nothing to show. If a background refetch fails, keep
-  // showing the trips already in the cache.
-  if (isError && !data) {
+  const refetchActiveAndUpcomingTrips = async () => {
+    await Promise.all([active.refetch(), upcoming.refetch()]);
+  };
+
+  // Show the error if either list has never loaded. If a background refetch
+  // fails, keep showing the trips already in the cache.
+  if (
+    (active.isError && !active.data) ||
+    (upcoming.isError && !upcoming.data)
+  ) {
     return (
       <ErrorState
         title="Can't load your trips"
         message="Something went wrong while loading your trips. Try again in a moment."
-        onRetry={() => void refetch()}
-        isRetrying={isFetching}
+        onRetry={() => void refetchActiveAndUpcomingTrips()}
+        isRetrying={active.isFetching || upcoming.isFetching}
       />
     );
   }
 
+  const isLoading = active.isPending || upcoming.isPending;
+
   // Empty while loading; the upcoming list shows skeletons until data arrives
-  const trips = data?.trips ?? [];
-  // The home page shows only the first live trip.
-  const liveTrip = trips.find((trip) => trip.status === 'active');
-  const upcomingTrips = trips.filter(
-    (trip) => trip.status === 'created' && !isTripExpired(trip),
-  );
+  const liveTrips = active.data?.trips ?? [];
+  const upcomingTrips = upcoming.data?.trips ?? [];
 
   // TODO(TT-21): open the trip page from onOpen and onViewTrip
   // TODO(TT-22): open the edit page from onEditTrip
-  // TODO(TT-9): go to My Trips from onSeeAll
   return (
     <Stack spacing={6}>
-      {liveTrip && <LiveTripCard trip={liveTrip} onOpen={() => undefined} />}
-
+      {!isLoading && <LiveTrips trips={liveTrips} />}
       <UpcomingTrips
         currentUserId={currentUserId}
-        isLoading={isPending}
         trips={upcomingTrips}
+        isLoading={isLoading}
         onViewTrip={() => undefined}
         onEditTrip={() => undefined}
-        onSeeAll={() => undefined}
       />
     </Stack>
   );

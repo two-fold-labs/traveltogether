@@ -18,7 +18,7 @@ Keep the Cursor and Claude copies identical (`.cursor/skills/confluence-docs/` a
 | [Decisions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/4227074) | `4227074` | Locked product rules (may be unshipped) |
 | [Ideas](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/4227073) | `4227073` | Uncommitted product thoughts |
 | [Architecture](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/2949186) | `2949186` | System / frontend / backend / database |
-| [API](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3112978) | `3112978` | One page per endpoint + Contract |
+| [API](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3112978) | `3112978` | Contract only (cross-cutting rules). Per-endpoint contracts live in Swagger; legacy endpoint pages stay until Swagger exists. |
 | [Engineering conventions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3047460) | `3047460` | Why we build this way (CI, review, stack). Not a copy of coding rules. |
 
 ## Stable pages
@@ -31,13 +31,19 @@ Keep the Cursor and Claude copies identical (`.cursor/skills/confluence-docs/` a
 | [System architecture](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/2981889/System+architecture) | `2981889` | Containers, request path, hosting |
 | [Frontend architecture](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3047443/Frontend+architecture) | `3047443` | Why the React app is shaped this way (not a file tour) |
 | [Backend architecture](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3080193/Backend+architecture) | `3080193` | Why the Express app and auth are shaped this way (not a file tour) |
-| [Database design](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3014657/Database+design) | `3014657` | A table or relationship changed in meaning for the product (not SQL detail) |
+| [Database design](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3014657/Database+design) | `3014657` | A table or relationship changed in meaning for the product (no column lists, not SQL detail) |
 | [Contract](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3047426/Contract) | `3047426` | Cookie, error envelope, status codes |
 | [Frontend conventions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3014674/Frontend+conventions) | `3014674` | A frontend stack or build choice changed, or its reasoning did (never to mirror `frontend/AGENTS.md`) |
 | [Backend conventions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3112961/Backend+conventions) | `3112961` | A backend stack or build choice changed, or its reasoning did (never to mirror `backend/AGENTS.md`) |
 | [GitHub Actions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/5996546/GitHub+Actions) | `5996546` | CI, auto-format, Cursor review, or Claude-on-PR setup changed, or why we run them did |
 
-API endpoint pages (create a new sibling when adding a route): Health `2949138`, Guest login `2785286`, Search places `3309569`, Create trip `2556071`, List trips `3342337`, Get trip `3375105`. Contract stays last in the folder.
+Legacy API endpoint pages (do not add new ones; retire with the user's OK once Swagger is live): Health `2949138`, Guest login `2785286`, Search places `3309569`, Create trip `2556071`, List trips `3342337`, Get trip `3375105`. Contract stays last in the folder.
+
+Feature hubs (one per feature; its Decisions are child pages):
+
+| Hub | Id | Child Decisions |
+| --- | --- | --- |
+| [Trip lifecycle](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/8519682/Trip+lifecycle) | `8519682` | Trip start is derived from journeys `8585217`, One active journey per user `8519703`, Journey arrival: manual and by location `8617985`, Trip end and the three grace periods `8552450`, Cancel vs delete `8585237`, Members and trip codes `8618005`, Admins and ownership transfer `8650753`, Upcoming and past trips `8585260` |
 
 ## Authoring
 
@@ -45,7 +51,8 @@ API endpoint pages (create a new sibling when adding a route): Health `2949138`,
 - Fetch the page and use the returned `snapshotToken` (`v:N`). Do not guess the version.
 - Tables: no `data-layout=wide` (overflows the text column).
 - Lead with why / use-case / thinking. Do not paste AGENTS.md, import order, or handler templates.
-- Decision pages: state **Not shipped** vs shipped in the intro. Keep a **Later (not decided)** section for holes of that story.
+- Every page opens with the status line and follows the template in `SKILL.md` (feature hub, Decision, Idea). Label pages `feature-<name>` and `type-hub | type-decision | type-idea`.
+- Decision pages: status line says **Locked, not shipped** or **Shipped**. Keep a **Later (not decided)** section for holes of that story.
 - Idea pages: problem / wish, options if any, explicit “not committed”.
-- API: title is the feature name only; purpose first, then the caller contract: path, typed request headers/body, status codes, and sample responses (required). Curl is optional as a demo.
+- API: no per-endpoint contract pages. Swagger holds request/response contracts; Confluence holds only the Contract page and the why on Decision pages.
 - Diagrams: ASCII in a text/`pre` fence (Remix/AI diagrams are off on this site).

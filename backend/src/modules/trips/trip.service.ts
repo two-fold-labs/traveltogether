@@ -1,10 +1,12 @@
 import { randomInt } from 'node:crypto';
 
 import { withTransaction } from '#config/db.js';
+import { env } from '#config/env.js';
 import {
   LOCATION_ADDRESS_MAX_LENGTH,
   LOCATION_NAME_MAX_LENGTH,
 } from '#constants/location.constants.js';
+import { MS_PER_HOUR } from '#constants/time.constants.js';
 import {
   ConflictError,
   NotFoundError,
@@ -15,11 +17,16 @@ import type { PublicLocation } from '#types/public-location.js';
 import { clampText } from '#utils/clamp-text.js';
 
 import {
+  FINAL_TRIP_STATUSES,
   TRIP_ID_ALPHABET,
   TRIP_ID_MAX_ATTEMPTS,
   TRIP_ID_PREFIX,
   TRIP_ID_SUFFIX_LENGTH,
+  TRIP_LIST_ROLE,
   TRIP_STATUS,
+  type TripListRole,
+  type TripListView,
+  type TripStatus,
 } from './trip.constants.js';
 import { mapTrip, mapTripInvite } from './trip.mapper.js';
 import * as tripRepository from './trip.repository.js';
@@ -121,9 +128,27 @@ const getTrip = async (userId: string, tripId: string): Promise<PublicTrip> => {
   );
 };
 
-const getTrips = async (userId: string): Promise<PublicTripList> => {
+// The status a trip really has right now. The stored status stays `created`
+// until a job writes `expired` (TT-34), so an overdue trip is reported as
+// expired here. Callers decide how to work out isOverdue (SQL or isTripOverdue).
+const getEffectiveStatus = (trip: TripRow, isOverdue: boolean): TripStatus =>
+  isOverdue ? TRIP_STATUS.EXPIRED : trip.status;
+
+const getTrips = async (
+  userId: string,
+  view: TripListView | undefined,
+  role: TripListRole,
+): Promise<PublicTripList> => {
+  const isOwner =
+    role === TRIP_LIST_ROLE.ALL ? null : role === TRIP_LIST_ROLE.OWNER;
+
   const tripsWithDestination =
-    await tripRepository.findTripsWithDestinationByUserId(userId);
+    await tripRepository.findTripsWithDestinationByUserId(
+      userId,
+      view,
+      isOwner,
+      env.overdueGraceHours,
+    );
 
   if (tripsWithDestination.length === 0) {
     return { trips: [] };
@@ -148,8 +173,12 @@ const getTrips = async (userId: string): Promise<PublicTripList> => {
   }
 
   return {
-    trips: tripsWithDestination.map(({ trip, location }) =>
-      mapTrip(trip, location, participantsByTripRowId.get(trip.id) ?? []),
+    trips: tripsWithDestination.map(({ trip, location, isOverdue }) =>
+      mapTrip(
+        { ...trip, status: getEffectiveStatus(trip, isOverdue) },
+        location,
+        participantsByTripRowId.get(trip.id) ?? [],
+      ),
     ),
   };
 };
@@ -207,6 +236,15 @@ const toJoinTripResult = async (
   };
 };
 
+const isTripOverdue = (trip: TripRow): boolean => {
+  const now = Date.now();
+
+  return (
+    trip.status === TRIP_STATUS.CREATED &&
+    now >= trip.arrive_by.getTime() + env.overdueGraceHours * MS_PER_HOUR
+  );
+};
+
 const joinTrip = async (
   userId: string,
   tripId: string,
@@ -219,29 +257,27 @@ const joinTrip = async (
     throw new NotFoundError('Trip not found.');
   }
 
+  const existing = await tripRepository.findTripParticipantByTripRowIdAndUserId(
+    tripWithDestination.trip.id,
+    userId,
+  );
+
+  if (existing) {
+    return toJoinTripResult(tripWithDestination, false);
+  }
+
+  // Status is from the read before the transaction below. Re-fetch and lock
+  // the trip row inside it when end-trip can run concurrently with join.
+  const effectiveStatus = getEffectiveStatus(
+    tripWithDestination.trip,
+    isTripOverdue(tripWithDestination.trip),
+  );
+
+  if (FINAL_TRIP_STATUSES.includes(effectiveStatus)) {
+    throw new ConflictError('This trip can no longer be joined.');
+  }
+
   return withTransaction(async () => {
-    const existing =
-      await tripRepository.findTripParticipantByTripRowIdAndUserId(
-        tripWithDestination.trip.id,
-        userId,
-      );
-
-    if (existing) {
-      return toJoinTripResult(tripWithDestination, false);
-    }
-
-    // Status is from the read before this transaction. Re-fetch and lock the
-    // trip row here when end-trip can run concurrently with join.
-    const tripStatus = tripWithDestination.trip.status;
-
-    if (
-      tripStatus === TRIP_STATUS.COMPLETED ||
-      tripStatus === TRIP_STATUS.CANCELLED ||
-      tripStatus === TRIP_STATUS.EXPIRED
-    ) {
-      throw new ConflictError('This trip has ended.');
-    }
-
     const location = await tripRepository.insertLocation({
       name: sourceLocation.name,
       address: sourceLocation.address,
