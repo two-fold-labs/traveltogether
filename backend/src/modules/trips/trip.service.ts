@@ -232,7 +232,13 @@ const joinTrip = async (
 
     // Status is from the read before this transaction. Re-fetch and lock the
     // trip row here when end-trip can run concurrently with join.
-    if (tripWithDestination.trip.status === TRIP_STATUS.ENDED) {
+    const tripStatus = tripWithDestination.trip.status;
+
+    if (
+      tripStatus === TRIP_STATUS.COMPLETED ||
+      tripStatus === TRIP_STATUS.CANCELLED ||
+      tripStatus === TRIP_STATUS.EXPIRED
+    ) {
       throw new ConflictError('This trip has ended.');
     }
 
