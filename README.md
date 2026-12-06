@@ -31,7 +31,7 @@ cd backend
 cp .env.example .env
 ```
 
-Set `DATABASE_URL`, `GOOGLE_API_KEY`, and `JWT_SECRET` in `backend/.env`. Then:
+Set `DATABASE_URL`, `GOOGLE_API_KEY`, and `JWT_SECRET` in `backend/.env`. `PORT` (default 3000) and `OVERDUE_GRACE_HOURS` (hours after `arrive_by` before a trip counts as overdue, default 12) are optional. Then:
 
 ```bash
 npm install

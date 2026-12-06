@@ -1,5 +1,8 @@
 import 'dotenv/config';
 
+const DEFAULT_PORT = 3000;
+const DEFAULT_OVERDUE_GRACE_HOURS = 12;
+
 function required(name: string): string {
   const value = process.env[name]?.trim();
 
@@ -26,8 +29,12 @@ function port(name: string, fallback: number): number {
   return parsed;
 }
 
-function nonNegativeInteger(name: string): number {
-  const value = required(name);
+function nonNegativeInteger(name: string, fallback: number): number {
+  const value = process.env[name]?.trim();
+
+  if (!value) {
+    return fallback;
+  }
 
   const parsed = Number(value);
 
@@ -62,9 +69,12 @@ if (nodeEnv === 'production' && isLocal) {
 
 export const env = {
   nodeEnv,
-  port: port('PORT', 3000),
+  port: port('PORT', DEFAULT_PORT),
   databaseUrl,
   googleApiKey: required('GOOGLE_API_KEY'),
   jwtSecret: required('JWT_SECRET'),
-  overdueGraceHours: nonNegativeInteger('OVERDUE_GRACE_HOURS'),
+  overdueGraceHours: nonNegativeInteger(
+    'OVERDUE_GRACE_HOURS',
+    DEFAULT_OVERDUE_GRACE_HOURS,
+  ),
 } as const;
