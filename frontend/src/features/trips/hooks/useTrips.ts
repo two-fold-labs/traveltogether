@@ -1,10 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getTrips } from '../api';
-import type { TripListRole, TripListView } from '../constants';
+import {
+  TRIP_LIST_ROLE,
+  type TripListRole,
+  type TripListView,
+} from '../constants';
 import { tripKeys } from '../queryKeys';
 
-const useTrips = (view?: TripListView, role?: TripListRole) => {
+const useTrips = (
+  view?: TripListView,
+  role: TripListRole = TRIP_LIST_ROLE.ALL,
+) => {
   const queryResult = useQuery({
     queryKey: tripKeys.filteredList(view, role),
     queryFn: ({ signal }) => getTrips(view, role, signal),
