@@ -247,18 +247,18 @@ const joinTrip = async (
   tripId: string,
   sourceLocation: PublicLocation,
 ): Promise<JoinTripResult> => {
-  const found = await tripRepository.findTripWithDestinationByTripId(
+  const tripWithOverdue = await tripRepository.findTripWithDestinationByTripId(
     tripId,
     env.overdueGraceHours,
   );
 
-  if (!found) {
+  if (!tripWithOverdue) {
     throw new NotFoundError('Trip not found.');
   }
 
   const tripWithDestination = {
-    trip: withEffectiveStatus(found.trip, found.isOverdue),
-    location: found.location,
+    trip: withEffectiveStatus(tripWithOverdue.trip, tripWithOverdue.isOverdue),
+    location: tripWithOverdue.location,
   };
 
   const existing = await tripRepository.findTripParticipantByTripRowIdAndUserId(
