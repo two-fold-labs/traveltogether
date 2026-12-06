@@ -31,7 +31,11 @@ export type TripWithDestinationRow = TripRow & {
   location_longitude: string;
 };
 
-export type TripWithDestinationAndHostRow = TripWithDestinationRow & {
+export type TripWithDestinationAndOverdueRow = TripWithDestinationRow & {
+  is_overdue: boolean;
+};
+
+export type TripWithDestinationAndHostRow = TripWithDestinationAndOverdueRow & {
   host_name: string | null;
 };
 

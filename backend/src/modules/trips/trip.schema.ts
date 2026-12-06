@@ -13,7 +13,11 @@ import {
   PLACE_ID_PATTERN,
 } from '#constants/place.constants.js';
 
-import { TRIP_ID_PATTERN } from './trip.constants.js';
+import {
+  TRIP_ID_PATTERN,
+  TRIP_LIST_ROLE,
+  TRIP_LIST_VIEW,
+} from './trip.constants.js';
 
 const createTripSchema = z
   .object({
@@ -35,6 +39,11 @@ const createTripSchema = z
     path: ['arriveBy'],
   });
 
+const getTripsSchema = z.object({
+  view: z.enum(TRIP_LIST_VIEW).optional(),
+  role: z.enum(TRIP_LIST_ROLE).default(TRIP_LIST_ROLE.ALL),
+});
+
 const getTripSchema = z.object({
   tripId: z.string().trim().toUpperCase().regex(TRIP_ID_PATTERN),
 });
@@ -48,10 +57,12 @@ const joinTripSchema = z.object({
   }),
 });
 
+export type GetTripsQuery = z.infer<typeof getTripsSchema>;
+
 export type GetTripParams = z.infer<typeof getTripSchema>;
 
 export type CreateTripBody = z.infer<typeof createTripSchema>;
 
 export type JoinTripBody = z.infer<typeof joinTripSchema>;
 
-export { createTripSchema, getTripSchema, joinTripSchema };
+export { createTripSchema, getTripsSchema, getTripSchema, joinTripSchema };

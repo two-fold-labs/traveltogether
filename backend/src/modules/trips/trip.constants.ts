@@ -8,6 +8,31 @@ export const TRIP_STATUS = {
 
 export type TripStatus = (typeof TRIP_STATUS)[keyof typeof TRIP_STATUS];
 
+// The trip list query matches these values as SQL literals; keep them in sync.
+export const TRIP_LIST_VIEW = {
+  UPCOMING: 'upcoming',
+  PAST: 'past',
+  ACTIVE: 'active',
+} as const;
+
+export type TripListView = (typeof TRIP_LIST_VIEW)[keyof typeof TRIP_LIST_VIEW];
+
+// `role` filters on trip_participants.is_owner. Owners also have a participant row,
+// so PARTICIPANT means "joined, not owned" (is_owner = false); use ALL for every trip the user is on.
+export const TRIP_LIST_ROLE = {
+  ALL: 'all',
+  OWNER: 'owner',
+  PARTICIPANT: 'participant',
+} as const;
+
+export type TripListRole = (typeof TRIP_LIST_ROLE)[keyof typeof TRIP_LIST_ROLE];
+
+export const FINAL_TRIP_STATUSES: readonly TripStatus[] = [
+  TRIP_STATUS.COMPLETED,
+  TRIP_STATUS.CANCELLED,
+  TRIP_STATUS.EXPIRED,
+];
+
 export const TRIP_ID_PREFIX = 'TT-';
 export const TRIP_ID_SUFFIX_LENGTH = 8;
 // Excludes look-alike characters: I, L, O, 0, 1.
