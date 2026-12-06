@@ -107,7 +107,10 @@ const insertTripParticipant = async ({
 // with the effective status `expired`. Evaluated by the database so every
 // query uses the same clock. Both arguments are placeholders such as '$2',
 // never user input; the caller binds the grace hours and TRIP_STATUS.CREATED.
-const overdueCondition = (graceHoursParam: string, createdStatusParam: string) =>
+const overdueCondition = (
+  graceHoursParam: string,
+  createdStatusParam: string,
+) =>
   `(t.status = ${createdStatusParam} AND now() >= t.arrive_by + make_interval(hours => ${graceHoursParam}))`;
 
 const toTripWithLocation = (row: TripWithDestinationAndOverdueRow) => {
@@ -303,10 +306,7 @@ const findTripsWithDestinationByUserId = async (
     FINAL_TRIP_STATUSES,
   ];
 
-  const result = await db.query<TripWithDestinationAndOverdueRow>(
-    text,
-    values,
-  );
+  const result = await db.query<TripWithDestinationAndOverdueRow>(text, values);
 
   return result.rows.map(toTripWithLocation);
 };
