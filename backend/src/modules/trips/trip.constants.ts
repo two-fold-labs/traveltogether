@@ -17,6 +17,8 @@ export const TRIP_LIST_VIEW = {
 
 export type TripListView = (typeof TRIP_LIST_VIEW)[keyof typeof TRIP_LIST_VIEW];
 
+// `role` filters on trip_participants.is_owner. Owners also have a participant row,
+// so PARTICIPANT means "joined, not owned" (is_owner = false); use ALL for every trip the user is on.
 export const TRIP_LIST_ROLE = {
   ALL: 'all',
   OWNER: 'owner',
