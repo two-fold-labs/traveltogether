@@ -39,18 +39,10 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
   const [role, setRole] = useState<TripListRole>(TRIP_LIST_ROLE.ALL);
 
-  const { data, isError, isFetching, isLoading, refetch } = useTrips(tab, role);
-
-  if (isError && !data) {
-    return (
-      <ErrorState
-        title="Can't load your trips"
-        message="Something went wrong while loading your trips. Try again in a moment."
-        onRetry={() => void refetch()}
-        isRetrying={isFetching}
-      />
-    );
-  }
+  const { data, isLoadingError, isFetching, isLoading, refetch } = useTrips(
+    tab,
+    role,
+  );
 
   // replace: switching tabs shouldn't add browser history entries
   const handleTabChange = (next: TripTimeTab) => {
@@ -77,15 +69,26 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
         <TripRoleChips value={role} onChange={setRole} />
       </Stack>
 
+      {/* The error replaces only the list, so the tabs and role chips stay
+          usable and the user can switch to another filter */}
       <Stack component="section" aria-label={`${tab} trips`} spacing={3}>
-        <TripList
-          currentUserId={currentUserId}
-          trips={trips}
-          isLoading={isLoading}
-          emptyMessage={getEmptyMessage(tab, role)}
-          onViewTrip={() => undefined}
-          onEditTrip={() => undefined}
-        />
+        {isLoadingError ? (
+          <ErrorState
+            title={`Can't load your ${tab} trips`}
+            message="Something went wrong while loading your trips. Try again in a moment."
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
+          />
+        ) : (
+          <TripList
+            currentUserId={currentUserId}
+            trips={trips}
+            isLoading={isLoading}
+            emptyMessage={getEmptyMessage(tab, role)}
+            onViewTrip={() => undefined}
+            onEditTrip={() => undefined}
+          />
+        )}
       </Stack>
     </Stack>
   );
