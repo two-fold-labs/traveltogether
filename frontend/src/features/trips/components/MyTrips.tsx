@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 
 import ErrorState from '@/components/ui/ErrorState';
 
-import type { TripListRole } from '../constants';
+import { TRIP_LIST_ROLE, type TripListRole } from '../constants';
 import { useTrips } from '../hooks/useTrips';
 import {
   parseTripTimeTab,
@@ -21,7 +21,7 @@ interface MyTripsProps {
 }
 
 const getEmptyMessage = (tab: TripTimeTab, role: TripListRole) => {
-  if (role !== 'all') {
+  if (role !== TRIP_LIST_ROLE.ALL) {
     return `No ${tab} trips for this filter.`;
   }
 
@@ -33,7 +33,7 @@ const getEmptyMessage = (tab: TripTimeTab, role: TripListRole) => {
 const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
-  const [role, setRole] = useState<TripListRole>('all');
+  const [role, setRole] = useState<TripListRole>(TRIP_LIST_ROLE.ALL);
 
   const { data, isError, isFetching, isLoading, refetch } = useTrips(tab, role);
 
