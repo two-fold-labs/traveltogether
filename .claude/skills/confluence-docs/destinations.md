@@ -18,7 +18,7 @@ Keep the Cursor and Claude copies identical (`.cursor/skills/confluence-docs/` a
 | [Decisions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/4227074) | `4227074` | Locked product rules (may be unshipped) |
 | [Ideas](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/4227073) | `4227073` | Uncommitted product thoughts |
 | [Architecture](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/2949186) | `2949186` | System / frontend / backend / database |
-| [API](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3112978) | `3112978` | Contract only (cross-cutting rules). Per-endpoint contracts live in Swagger; legacy endpoint pages stay until Swagger exists. |
+| [API](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3112978) | `3112978` | Contract only (cross-cutting rules). Per-endpoint contracts live in Swagger; until Swagger exists, legacy endpoint pages stay and are kept accurate when their endpoint's contract changes. |
 | [Engineering conventions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/folder/3047460) | `3047460` | Why we build this way (CI, review, stack). Not a copy of coding rules. |
 
 ## Stable pages
@@ -54,5 +54,5 @@ Feature hubs (one per feature; its Decisions are child pages):
 - Every page opens with the status line and follows the template in `SKILL.md` (feature hub, Decision, Idea). Label pages `feature-<name>` and `type-hub | type-decision | type-idea`.
 - Decision pages: status line says **Locked, not shipped** or **Shipped**. Keep a **Later (not decided)** section for holes of that story.
 - Idea pages: problem / wish, options if any, explicit “not committed”.
-- API: no per-endpoint contract pages. Swagger holds request/response contracts; Confluence holds only the Contract page and the why on Decision pages.
+- API: no new per-endpoint contract pages. Swagger holds request/response contracts; Confluence holds only the Contract page and the why on Decision pages. Exception until Swagger exists: keep each legacy endpoint page (listed above) accurate when its endpoint's contract changes.
 - Diagrams: ASCII in a text/`pre` fence (Remix/AI diagrams are off on this site).

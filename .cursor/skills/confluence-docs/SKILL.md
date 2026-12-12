@@ -31,7 +31,7 @@ Never document a fact in Confluence that something generated already holds, beca
 
 | Fact | Home |
 | --- | --- |
-| What an endpoint accepts and returns (paths, headers, body, status codes, samples) | Swagger / OpenAPI |
+| What an endpoint accepts and returns (paths, headers, body, status codes, samples) | Swagger / OpenAPI (until it exists: the endpoint's legacy API page, if it has one) |
 | Tables, columns, types, indexes | Migrations and schema |
 | Why the API or schema is shaped this way, cross-cutting API rules (cookie, error envelope) | Confluence |
 | What a table means for the product and how tables relate | Confluence (one Database design page, no column lists) |
@@ -100,7 +100,7 @@ Skipping the prompt because the user did not mention docs is a miss. They should
 | **Later** section | On an existing Decision | Adjacent **hole of that same story** (e.g. admin exit on Exit a trip). |
 | **Architecture** | Architecture | Why the system is shaped this way (containers, request path, hosting). |
 | **Database** | Architecture | What the tables mean for the product and how they relate; no column lists, no SQL style guides. |
-| **API** | API | Only the cross-cutting **Contract** page (cookie, error envelope, status codes). Per-endpoint contracts are Swagger's job. |
+| **API** | API | Only the cross-cutting **Contract** page (cookie, error envelope, status codes). Per-endpoint contracts are Swagger's job; until Swagger exists, keep legacy endpoint pages accurate, but create no new ones. |
 | **Conventions** | Engineering conventions | Why we build this way (CI, review, stack). **Not** a copy of coding rules. |
 
 Do not dump brainstorms onto Overview, Architecture, Database, or API pages. Do not treat a Decision as shipped until the code matches. Promote Idea → Decision when the rule locks. When it ships, flip the hub and Decisions to Shipped and update Overview; update Architecture or Database design only if the system's shape or a table's meaning changed (Decision pages stay as “why”).
