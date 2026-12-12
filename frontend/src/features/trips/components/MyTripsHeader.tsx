@@ -14,7 +14,7 @@ const MyTripsHeader = () => (
       startIcon={<Icon name="arrowLeft" />}
       component={Link}
       to={ROUTES.HOME}
-      className="-ml-3"
+      className="-ml-3 h-10"
     >
       Home
     </Button>
