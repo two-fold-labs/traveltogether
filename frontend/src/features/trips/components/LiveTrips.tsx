@@ -1,0 +1,40 @@
+import Stack from '@mui/material/Stack';
+
+import ErrorState from '@/components/ui/ErrorState';
+
+import type { Trip } from '../types';
+import LiveTripCard from './LiveTripCard';
+
+interface LiveTripsProps {
+  trips: Trip[];
+  isError: boolean;
+  isRetrying: boolean;
+  onRetry: () => void;
+}
+
+const LiveTrips = ({ trips, isError, isRetrying, onRetry }: LiveTripsProps) => {
+  if (isError) {
+    return (
+      <ErrorState
+        title="Can't load your live trips"
+        message="Something went wrong while loading your live trips. Try again in a moment."
+        onRetry={onRetry}
+        isRetrying={isRetrying}
+      />
+    );
+  }
+
+  if (trips.length === 0) {
+    return null;
+  }
+
+  return (
+    <Stack spacing={3}>
+      {trips.map((trip) => (
+        <LiveTripCard key={trip.tripId} trip={trip} onOpen={() => undefined} />
+      ))}
+    </Stack>
+  );
+};
+
+export default LiveTrips;

@@ -1,31 +1,37 @@
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { Link } from 'react-router';
 
+import ErrorState from '@/components/ui/ErrorState';
 import { Icon } from '@/components/ui/Icon';
+import { ROUTES } from '@/lib/routes';
 
-import { type Trip } from '../types';
+import type { Trip } from '../types';
 import TripList from './TripList';
 
 const PREVIEW_COUNT = 2;
 
 interface UpcomingTripsProps {
   currentUserId: string;
-  // Upcoming trips only, already sorted soonest first by the API
   trips: Trip[];
-  isLoading?: boolean;
+  isLoading: boolean;
+  isError: boolean;
+  isRetrying: boolean;
+  onRetry: () => void;
   onViewTrip: (tripId: string) => void;
   onEditTrip: (tripId: string) => void;
-  onSeeAll: () => void;
 }
 
 const UpcomingTrips = ({
   currentUserId,
   trips,
-  isLoading = false,
+  isLoading,
+  isError,
+  isRetrying,
+  onRetry,
   onViewTrip,
   onEditTrip,
-  onSeeAll,
 }: UpcomingTripsProps) => {
   const hiddenCount = trips.length - PREVIEW_COUNT;
 
@@ -50,27 +56,38 @@ const UpcomingTrips = ({
             variant="text"
             size="small"
             endIcon={<Icon name="angleRight" />}
-            onClick={onSeeAll}
+            component={Link}
+            to={ROUTES.TRIPS}
           >
             See all
           </Button>
         )}
       </Stack>
 
-      <TripList
-        currentUserId={currentUserId}
-        trips={trips}
-        isLoading={isLoading}
-        previewCount={PREVIEW_COUNT}
-        onViewTrip={onViewTrip}
-        onEditTrip={onEditTrip}
-      />
+      {isError ? (
+        <ErrorState
+          title="Can't load your upcoming trips"
+          message="Something went wrong while loading your upcoming trips. Try again in a moment."
+          onRetry={onRetry}
+          isRetrying={isRetrying}
+        />
+      ) : (
+        <TripList
+          currentUserId={currentUserId}
+          trips={trips}
+          isLoading={isLoading}
+          previewCount={PREVIEW_COUNT}
+          onViewTrip={onViewTrip}
+          onEditTrip={onEditTrip}
+        />
+      )}
 
       {!isLoading && hiddenCount > 0 && (
         <Button
           variant="subtle"
-          onClick={onSeeAll}
           className="h-10 rounded-2xl"
+          component={Link}
+          to={ROUTES.TRIPS}
         >
           View {hiddenCount} more upcoming trip{hiddenCount === 1 ? '' : 's'}
         </Button>
