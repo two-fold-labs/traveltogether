@@ -1,3 +1,5 @@
+import Stack from '@mui/material/Stack';
+
 import ErrorState from '@/components/ui/ErrorState';
 
 import type { Trip } from '../types';
@@ -22,9 +24,17 @@ const LiveTrips = ({ trips, isError, isRetrying, onRetry }: LiveTripsProps) => {
     );
   }
 
-  return trips.map((trip) => (
-    <LiveTripCard key={trip.tripId} trip={trip} onOpen={() => undefined} />
-  ));
+  if (trips.length === 0) {
+    return null;
+  }
+
+  return (
+    <Stack spacing={3}>
+      {trips.map((trip) => (
+        <LiveTripCard key={trip.tripId} trip={trip} onOpen={() => undefined} />
+      ))}
+    </Stack>
+  );
 };
 
 export default LiveTrips;
