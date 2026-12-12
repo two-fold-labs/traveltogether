@@ -19,12 +19,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
     await Promise.all([active.refetch(), upcoming.refetch()]);
   };
 
-  // A list "failed" only if it has never loaded. If a background refetch
-  // fails, keep showing the trips already in the cache.
-  const isActiveFailed = active.isError && !active.data;
-  const isUpcomingFailed = upcoming.isError && !upcoming.data;
-
-  if (isActiveFailed && isUpcomingFailed) {
+  if (active.isLoadingError && upcoming.isLoadingError) {
     return (
       <ErrorState
         title="Can't load your trips"
@@ -47,7 +42,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
       {!active.isPending && (
         <LiveTrips
           trips={liveTrips}
-          isError={isActiveFailed}
+          isError={active.isLoadingError}
           isRetrying={active.isFetching}
           onRetry={() => void active.refetch()}
         />
@@ -56,7 +51,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
         currentUserId={currentUserId}
         trips={upcomingTrips}
         isLoading={upcoming.isPending}
-        isError={isUpcomingFailed}
+        isError={upcoming.isLoadingError}
         isRetrying={upcoming.isFetching}
         onRetry={() => void upcoming.refetch()}
         onViewTrip={() => undefined}
