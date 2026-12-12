@@ -51,17 +51,16 @@ const UpcomingTrips = ({
           <Icon name="suitcaseRolling" className="text-brand-500" />
           Upcoming Trips
         </Typography>
-        {!isLoading && trips.length > 0 && (
-          <Button
-            variant="text"
-            size="small"
-            endIcon={<Icon name="angleRight" />}
-            component={Link}
-            to={ROUTES.TRIPS}
-          >
-            See all
-          </Button>
-        )}
+        <Button
+          variant="text"
+          size="small"
+          endIcon={<Icon name="angleRight" />}
+          component={Link}
+          to={ROUTES.TRIPS}
+          className="h-10"
+        >
+          All trips
+        </Button>
       </Stack>
 
       {isLoadingError ? (
