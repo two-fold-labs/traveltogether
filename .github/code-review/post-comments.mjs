@@ -33,7 +33,7 @@ function unquoteGitPath(name) {
 
 // Git appends a tab to names containing spaces and quotes names with unusual characters.
 function newFilePath(header) {
-  let name = unquoteGitPath(header.slice(4).replace(/\t$/, ""));
+  let name = unquoteGitPath(header.slice(4).split("\t")[0]);
   if (name.startsWith("b/")) name = name.slice(2);
   return name === "/dev/null" ? null : name;
 }
@@ -88,7 +88,7 @@ export function changedFiles(diff) {
 }
 
 export function missingFiles(changed, reviewed) {
-  const seen = new Set(reviewed);
+  const seen = new Set(reviewed.flatMap((file) => [file, file.replace(/^b\//, "")]));
   return [...changed].filter((file) => !seen.has(file));
 }
 
@@ -357,11 +357,22 @@ function selfTest() {
     '+++ "b/caf\\303\\251.ts"',
     "@@ -0,0 +1 @@",
     "+a",
+    "diff --git a/stamped.ts b/stamped.ts",
+    "--- /dev/null",
+    "+++ b/stamped.ts\t2026-01-01 00:00:00",
+    "@@ -0,0 +1 @@",
+    "+a",
     "",
   ].join("\n");
   const unusualFiles = changedFiles(unusualDiff);
   const unusualLines = changedLines(unusualDiff);
-  if (!unusualFiles.has("my file.ts") || !unusualFiles.has("café.ts") || !unusualLines.has("café.ts:1")) {
+  if (
+    !unusualFiles.has("my file.ts") ||
+    !unusualFiles.has("café.ts") ||
+    !unusualFiles.has("stamped.ts") ||
+    !unusualLines.has("my file.ts:1") ||
+    !unusualLines.has("café.ts:1")
+  ) {
     throw new Error(`unusual git paths parsed wrong: ${[...unusualFiles, ...unusualLines].join(", ")}`);
   }
   if (annotationProperty("a%b\nc:d,e") !== "a%25b%0Ac%3Ad%2Ce") {
@@ -399,6 +410,9 @@ function selfTest() {
   const missing = missingFiles(files, filesReviewed);
   if (missing.length !== 1 || missing[0] !== "frontend/src/New.tsx") {
     throw new Error(`expected New.tsx to be reported missing, got ${JSON.stringify(missing)}`);
+  }
+  if (missingFiles(files, [`b/${file}`, "frontend/src/New.tsx"]).length !== 0) {
+    throw new Error("a filesReviewed entry with the b/ prefix was not matched");
   }
   const noisy = JSON.stringify({
     type: "result",
