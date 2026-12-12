@@ -3,7 +3,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { Icon } from '@/components/ui/Icon';
-import { formatDateTime, formatRelativeTime } from '@/lib/formatDate';
+import {
+  formatDateTime,
+  formatRelativeTime,
+  isFutureDate,
+} from '@/lib/formatDate';
 
 import { FINAL_TRIP_STATUSES } from '../constants';
 import { isTripOwner } from '../isTripOwner';
@@ -31,9 +35,14 @@ const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
 };
 
 const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
-  const relativeTime = formatRelativeTime(trip.arriveBy);
   const isOwner = isTripOwner(currentUserId, trip);
   const isPast = FINAL_TRIP_STATUSES.includes(trip.status);
+  // The relative time describes arrival, not the status. A past trip whose
+  // arrival is still ahead (e.g. cancelled early) would read "Cancelled • in 6 days".
+  const relativeTime =
+    isPast && isFutureDate(trip.arriveBy)
+      ? ''
+      : formatRelativeTime(trip.arriveBy);
   const statusLabel = TRIP_STATUS_LABEL[trip.status];
 
   return (
