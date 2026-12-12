@@ -37,12 +37,13 @@ const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
 const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
   const isOwner = isTripOwner(currentUserId, trip);
   const isPast = FINAL_TRIP_STATUSES.includes(trip.status);
-  // The relative time describes arrival, not the status. A past trip whose
-  // arrival is still ahead (e.g. cancelled early) would read "Cancelled • in 6 days".
-  const relativeTime =
-    isPast && isFutureDate(trip.arriveBy)
-      ? ''
-      : formatRelativeTime(trip.arriveBy);
+  // The relative time describes arrival, so show it only when its direction
+  // matches the status. Otherwise it contradicts it: "Cancelled • in 6 days"
+  // (cancelled early), or "Upcoming • 3 hours ago" (inside the overdue grace window).
+  const isArrivalInStatusDirection = isPast !== isFutureDate(trip.arriveBy);
+  const relativeTime = isArrivalInStatusDirection
+    ? formatRelativeTime(trip.arriveBy)
+    : '';
   const statusLabel = TRIP_STATUS_LABEL[trip.status];
 
   return (
