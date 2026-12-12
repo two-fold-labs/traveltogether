@@ -23,7 +23,7 @@ const MyTripsHeader = () => (
       >
         Home
       </Button>
-      <Typography variant="h1" component="h2">
+      <Typography variant="h1" component="h1">
         My Trips
       </Typography>
     </Stack>
