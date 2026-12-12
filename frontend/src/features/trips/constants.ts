@@ -12,6 +12,8 @@ const FINAL_TRIP_STATUSES: readonly TripStatus[] = [
   'expired',
 ];
 
+// GET /trips query values. Mirror TRIP_LIST_VIEW and TRIP_LIST_ROLE in
+// backend/src/modules/trips/trip.constants.ts; keep both in sync.
 export const TRIP_LIST_VIEW = {
   UPCOMING: 'upcoming',
   PAST: 'past',
