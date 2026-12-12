@@ -16,7 +16,7 @@ interface UpcomingTripsProps {
   currentUserId: string;
   trips: Trip[];
   isLoading: boolean;
-  isError: boolean;
+  isLoadingError: boolean;
   isRetrying: boolean;
   onRetry: () => void;
   onViewTrip: (tripId: string) => void;
@@ -27,7 +27,7 @@ const UpcomingTrips = ({
   currentUserId,
   trips,
   isLoading,
-  isError,
+  isLoadingError,
   isRetrying,
   onRetry,
   onViewTrip,
@@ -64,7 +64,7 @@ const UpcomingTrips = ({
         )}
       </Stack>
 
-      {isError ? (
+      {isLoadingError ? (
         <ErrorState
           title="Can't load your upcoming trips"
           message="Something went wrong while loading your upcoming trips. Try again in a moment."

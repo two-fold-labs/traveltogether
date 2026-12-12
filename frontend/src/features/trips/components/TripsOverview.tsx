@@ -42,7 +42,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
       {!active.isPending && (
         <LiveTrips
           trips={liveTrips}
-          isError={active.isLoadingError}
+          isLoadingError={active.isLoadingError}
           isRetrying={active.isFetching}
           onRetry={() => void active.refetch()}
         />
@@ -51,7 +51,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
         currentUserId={currentUserId}
         trips={upcomingTrips}
         isLoading={upcoming.isPending}
-        isError={upcoming.isLoadingError}
+        isLoadingError={upcoming.isLoadingError}
         isRetrying={upcoming.isFetching}
         onRetry={() => void upcoming.refetch()}
         onViewTrip={() => undefined}

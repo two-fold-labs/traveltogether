@@ -7,13 +7,18 @@ import LiveTripCard from './LiveTripCard';
 
 interface LiveTripsProps {
   trips: Trip[];
-  isError: boolean;
+  isLoadingError: boolean;
   isRetrying: boolean;
   onRetry: () => void;
 }
 
-const LiveTrips = ({ trips, isError, isRetrying, onRetry }: LiveTripsProps) => {
-  if (isError) {
+const LiveTrips = ({
+  trips,
+  isLoadingError,
+  isRetrying,
+  onRetry,
+}: LiveTripsProps) => {
+  if (isLoadingError) {
     return (
       <ErrorState
         title="Can't load your live trips"
