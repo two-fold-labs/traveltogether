@@ -55,4 +55,10 @@ const formatRelativeTime = (value: DateInput, now = new Date()): string => {
   return relativeFormatter.format(Math.round(diff / MS_PER_MINUTE), 'minute');
 };
 
-export { formatDateTime, formatRelativeTime };
+const isFutureDate = (value: DateInput, now = new Date()): boolean => {
+  const date = toDate(value);
+
+  return date ? date.getTime() > now.getTime() : false;
+};
+
+export { formatDateTime, formatRelativeTime, isFutureDate };

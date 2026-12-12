@@ -1,6 +1,7 @@
 const ROUTES = {
   HOME: '/',
   CREATE_TRIP: '/trips/new',
+  TRIPS: '/trips',
   JOIN: '/join/:tripId',
 } as const;
 

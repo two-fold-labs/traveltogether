@@ -1,0 +1,27 @@
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Link } from 'react-router';
+
+import { Icon } from '@/components/ui/Icon';
+import { ROUTES } from '@/lib/routes';
+
+const MyTripsHeader = () => (
+  <Stack spacing={1} className="items-start border-b border-border pb-3">
+    <Button
+      variant="text"
+      size="small"
+      startIcon={<Icon name="arrowLeft" />}
+      component={Link}
+      to={ROUTES.HOME}
+      className="-ml-3 h-10"
+    >
+      Home
+    </Button>
+    <Typography variant="h1" component="h1">
+      My Trips
+    </Typography>
+  </Stack>
+);
+
+export default MyTripsHeader;
