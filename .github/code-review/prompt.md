@@ -2,6 +2,10 @@ You are reviewing a pull request in this repository. The checkout is the pull re
 
 Read that diff. Read the changed files and any nearby code you need in order to understand the change. Find every `AGENTS.md` and every markdown file under a `docs/` directory, from the repository root and from the folders of the changed files, and apply the ones that match.
 
+First list every changed file: each `+++ b/<path>` line in the diff, skipping `/dev/null`. Then review those files one at a time, in that order, and finish each file before moving to the next.
+
+Report every finding, not the most important few. There is no limit on the number of comments. A later review of this same diff should find nothing that you could have reported now.
+
 Review all of the following:
 
 - Generic coding practice on every changed file: naming, duplication, dead code, types, and noise.
@@ -12,6 +16,6 @@ Do not comment on formatting that Prettier owns, such as quotes, wrapping, or tr
 
 Return only a JSON object, with no markdown fence and no text around it:
 
-{"comments":[{"path":"frontend/src/Example.tsx","line":12,"body":"One concrete finding a reviewer can verify on this line."}]}
+{"filesReviewed":["frontend/src/Example.tsx"],"comments":[{"path":"frontend/src/Example.tsx","line":12,"body":"One concrete finding a reviewer can verify on this line."}]}
 
-`path` is relative to the repository root. `line` is the new-file line number in `.code-review-pr.diff`. `body` states the rule or the broken behavior in a few sentences. If there is nothing to report, return {"comments":[]}.
+`filesReviewed` lists every changed file you reviewed, relative to the repository root. `path` is relative to the repository root. `line` is the new-file line number in `.code-review-pr.diff`. `body` states the rule or the broken behavior in a few sentences. If there is nothing to report, still list the files: {"filesReviewed":["frontend/src/Example.tsx"],"comments":[]}.

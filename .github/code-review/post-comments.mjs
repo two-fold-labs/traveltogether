@@ -49,6 +49,22 @@ export function changedLines(diff) {
   return lines;
 }
 
+export function changedFiles(diff) {
+  const files = new Set();
+  for (const raw of diff.split(/\r?\n/)) {
+    if (!raw.startsWith("+++ ")) continue;
+    let name = raw.slice(4);
+    if (name.startsWith("b/")) name = name.slice(2);
+    if (name !== "/dev/null") files.add(name);
+  }
+  return files;
+}
+
+export function missingFiles(changed, reviewed) {
+  const seen = new Set(reviewed);
+  return [...changed].filter((file) => !seen.has(file));
+}
+
 function stripFence(text) {
   const trimmed = text.trim();
   if (!trimmed.startsWith("```")) return trimmed;
@@ -117,11 +133,27 @@ export function extractComments(payload) {
   try {
     const outer = JSON.parse(payload.trim());
     if (outer && typeof outer.result === "string") text = outer.result;
-    else if (outer && Array.isArray(outer.comments)) return cleanComments(outer.comments);
+    else if (outer && Array.isArray(outer.comments)) return cleanReview(outer);
   } catch {
     // The file may already be the assistant text.
   }
-  return cleanComments(commentsObjectFromText(text).comments);
+  return cleanReview(commentsObjectFromText(text));
+}
+
+function cleanReview(review) {
+  const reviewed = Array.isArray(review.filesReviewed) ? review.filesReviewed : [];
+  return {
+    comments: cleanComments(review.comments),
+    filesReviewed: reviewed.map(cleanPath).filter(Boolean),
+  };
+}
+
+function cleanPath(value) {
+  const path = String(value ?? "")
+    .replaceAll("\\", "/")
+    .replace(/^\.\//, "");
+  if (!path || path.startsWith("/") || path.split("/").includes("..")) return null;
+  return path;
 }
 
 function cleanComments(comments) {
@@ -130,10 +162,8 @@ function cleanComments(comments) {
   const cleaned = [];
   for (const item of comments) {
     if (!item || typeof item !== "object") continue;
-    const path = String(item.path ?? "")
-      .replaceAll("\\", "/")
-      .replace(/^\.\//, "");
-    if (!path || path.startsWith("/") || path.split("/").includes("..")) continue;
+    const path = cleanPath(item.path);
+    if (!path) continue;
     const line = Number(item.line);
     const body = String(item.body ?? "").trim();
     if (!Number.isInteger(line) || line < 1 || !body) continue;
@@ -216,8 +246,12 @@ async function postComment(repo, pr, token, commit, comment) {
 }
 
 async function run(reviewPath, diffPath) {
-  const comments = extractComments(readFileSync(reviewPath, "utf8"));
-  const valid = changedLines(readFileSync(diffPath, "utf8"));
+  const { comments, filesReviewed } = extractComments(readFileSync(reviewPath, "utf8"));
+  const diff = readFileSync(diffPath, "utf8");
+  const valid = changedLines(diff);
+  for (const file of missingFiles(changedFiles(diff), filesReviewed)) {
+    console.log(`::warning file=${file}::code review did not report reviewing this file`);
+  }
   const repo = process.env.GITHUB_REPOSITORY;
   const pr = process.env.PR_NUMBER;
   const commit = process.env.COMMIT_SHA;
@@ -248,6 +282,16 @@ function selfTest() {
     "+  EXTRA: true,",
     "   STARTED: 'started',",
     " }",
+    "diff --git a/frontend/src/Old.tsx b/frontend/src/Old.tsx",
+    "--- a/frontend/src/Old.tsx",
+    "+++ /dev/null",
+    "@@ -1 +0,0 @@",
+    "-export const Old = null;",
+    "diff --git a/frontend/src/New.tsx b/frontend/src/New.tsx",
+    "--- /dev/null",
+    "+++ b/frontend/src/New.tsx",
+    "@@ -0,0 +1 @@",
+    "+export const New = null;",
     "",
   ].join("\n");
   const valid = changedLines(diff);
@@ -255,12 +299,17 @@ function selfTest() {
   if (!valid.has(`${file}:2`) || !valid.has(`${file}:3`) || !valid.has(`${file}:1`) || !valid.has(`${file}:4`)) {
     throw new Error(`unexpected diff lines: ${[...valid].join(", ")}`);
   }
+  const files = changedFiles(diff);
+  if (files.size !== 2 || !files.has(file) || !files.has("frontend/src/New.tsx")) {
+    throw new Error(`unexpected changed files: ${[...files].join(", ")}`);
+  }
 
   const payload = JSON.stringify({
     type: "result",
     result: [
       "```json",
       JSON.stringify({
+        filesReviewed: [`./${file}`],
         comments: [
           { path: file, line: 3, body: "EXTRA is a new flag with no reader." },
           { path: "missing.ts", line: 1, body: "not in the diff" },
@@ -270,7 +319,11 @@ function selfTest() {
       "```",
     ].join("\n"),
   });
-  const comments = extractComments(payload);
+  const { comments, filesReviewed } = extractComments(payload);
+  const missing = missingFiles(files, filesReviewed);
+  if (missing.length !== 1 || missing[0] !== "frontend/src/New.tsx") {
+    throw new Error(`expected New.tsx to be reported missing, got ${JSON.stringify(missing)}`);
+  }
   const noisy = JSON.stringify({
     type: "result",
     result: `Earlier note { "path": "not-the-review" }.\n${JSON.stringify({
@@ -278,8 +331,11 @@ function selfTest() {
     })}`,
   });
   const fromNoisy = extractComments(noisy);
-  if (fromNoisy.length !== 1 || fromNoisy[0].path !== file) {
+  if (fromNoisy.comments.length !== 1 || fromNoisy.comments[0].path !== file) {
     throw new Error(`noisy agent output parsed wrong: ${JSON.stringify(fromNoisy)}`);
+  }
+  if (fromNoisy.filesReviewed.length !== 0 || missingFiles(files, fromNoisy.filesReviewed).length !== 2) {
+    throw new Error(`output without filesReviewed should report every file missing: ${JSON.stringify(fromNoisy)}`);
   }
   if (selectComments(comments, valid, new Set([`${file}:3`])).length !== 0) {
     throw new Error("duplicate comment was not skipped");
