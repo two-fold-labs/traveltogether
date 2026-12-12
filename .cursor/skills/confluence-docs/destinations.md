@@ -37,7 +37,7 @@ Keep the Cursor and Claude copies identical (`.cursor/skills/confluence-docs/` a
 | [Backend conventions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/3112961/Backend+conventions) | `3112961` | A backend stack or build choice changed, or its reasoning did (never to mirror `backend/AGENTS.md`) |
 | [GitHub Actions](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/5996546/GitHub+Actions) | `5996546` | CI, auto-format, Cursor review, or Claude-on-PR setup changed, or why we run them did |
 
-Legacy API endpoint pages (do not add new ones; retire with the user's OK once Swagger is live): Health `2949138`, Guest login `2785286`, Search places `3309569`, Create trip `2556071`, List trips `3342337`, Get trip `3375105`. Contract stays last in the folder.
+Legacy API endpoint pages (do not add new ones; keep each one accurate when its endpoint's contract changes; retire with the user's OK once Swagger is live): Health `2949138`, Guest login `2785286`, Search places `3309569`, Create trip `2556071`, List trips `3342337`, Get trip `3375105`. Contract stays last in the folder.
 
 Feature hubs (one per feature; its Decisions are child pages):
 

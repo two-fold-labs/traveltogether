@@ -38,7 +38,7 @@ Never document a fact in Confluence that something generated already holds, beca
 | Product rules and behaviour across many endpoints or tables | Confluence (feature hub and Decisions) |
 | A non-obvious rule inside one endpoint | The Decision page that owns the rule; name the endpoint in passing |
 
-Until Swagger exists, the existing API pages stay as the reference. Do not create new per-endpoint pages. Once Swagger is live, offer to retire the old ones (ask first).
+Until Swagger exists, the existing API pages stay as the reference: when an endpoint's request or response changes, update that endpoint's existing page in the same change (prompt as usual). Do not create new per-endpoint pages. Once Swagger is live, offer to retire the old ones (ask first).
 
 Jira is work to do (`jira-ticket`). Confluence is what we believe and why we build this way. An idea can need both; prompt each skill separately.
 
@@ -82,7 +82,7 @@ Prompt at the first natural pause after the points exist: end of a brainstorm, a
 - As-built behaviour, screens, or identity no longer match Overview
 - How the system is put together changed in a way a third person should know (layers, request path, auth, hosting) — as **why this shape**, not a file tour
 - Tables or relationships changed in **meaning** for the product (database); not a column or type change
-- A cross-cutting API rule changed (cookie, error envelope, status-code conventions), or why an endpoint's contract looks the way it does. The contract itself is Swagger's job
+- A cross-cutting API rule changed (cookie, error envelope, status-code conventions), or why an endpoint's contract looks the way it does. The contract itself is Swagger's job; until Swagger exists, also prompt when an endpoint with a legacy API page changes its contract
 - How we **build** changed (CI, review, Claude, hosting, a stack choice) — the thinking, not the YAML
 
 **Do not prompt for:** a routine lint/format fix, tests that do not change a contract, comments, explaining existing code with no new rule, or when the user already said skip docs this session. Do not offer a wiki page that copies coding rules from `AGENTS.md` / `docs/`. Do still prompt when an `AGENTS.md` or `docs/` edit is where a why / use-case / stack choice landed — that belongs on a conventions page, not a republish of the rules.
@@ -175,7 +175,7 @@ Only after confirmation (and after interview answers, if you asked).
 1. Read [destinations.md](destinations.md). Fetch the latest page (`snapshotToken`) before editing.
 2. Search TTP for an existing page. Prefer update over a second page on the same topic.
 3. Classic pages, `contentWidth` wide. No Live Docs. ASCII diagrams in `pre` / text fences.
-4. Use the template for the page kind (see Page templates). Decision pages stay “Locked, not shipped” until the code exists and lead with why. Do not write per-endpoint request/response contracts (Swagger holds them), column lists, handler code, or AGENTS.md.
+4. Use the template for the page kind (see Page templates). Decision pages stay “Locked, not shipped” until the code exists and lead with why. Do not write per-endpoint request/response contracts (Swagger holds them), column lists, handler code, or AGENTS.md. Exception until Swagger exists: keep an endpoint's existing legacy API page accurate when its contract changes.
 5. Link Related pages. Overview “Not built yet” should point at new Decisions; remove that line when the behaviour ships.
 6. When you **create** a catalogued page (feature hub, Decision, Idea, architecture or conventions page), append its title and id to both `.cursor/skills/confluence-docs/` and `.claude/skills/confluence-docs/` `destinations.md` in the same change. Skip this for a Later bullet on an existing Decision.
 7. Reply with the page URL and what changed.
