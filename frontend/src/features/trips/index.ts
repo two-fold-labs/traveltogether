@@ -12,3 +12,4 @@ export { default as TripCard } from './components/TripCard';
 export { default as UpcomingTrips } from './components/UpcomingTrips';
 export { default as LiveTripCard } from './components/LiveTripCard';
 export { default as TripsOverview } from './components/TripsOverview';
+export { default as MyTrips } from './components/MyTrips';

@@ -1,5 +1,6 @@
 import { request } from '@/lib/apiClient';
 
+import type { TripListRole, TripListView } from './constants';
 import type {
   CreateTripRequest,
   GetTripsResponse,
@@ -33,9 +34,27 @@ const createTrip = async (requestBody: CreateTripRequest) => {
   });
 };
 
-const getTrips = async () => {
-  return request<GetTripsResponse>('/trips', {
+const getTrips = async (
+  view?: TripListView,
+  role?: TripListRole,
+  signal?: AbortSignal,
+) => {
+  const params = new URLSearchParams();
+
+  if (view) {
+    params.set('view', view);
+  }
+
+  if (role) {
+    params.set('role', role);
+  }
+
+  const query = params.toString();
+  const path = query ? `/trips?${query}` : '/trips';
+
+  return request<GetTripsResponse>(path, {
     method: 'GET',
+    signal,
   });
 };
 
