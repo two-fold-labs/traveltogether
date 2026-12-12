@@ -77,6 +77,7 @@ const UpcomingTrips = ({
           trips={trips}
           isLoading={isLoading}
           previewCount={PREVIEW_COUNT}
+          emptyMessage="No upcoming trips yet. Plan one or join with a code."
           onViewTrip={onViewTrip}
           onEditTrip={onEditTrip}
         />

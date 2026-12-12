@@ -12,7 +12,7 @@ interface TripListProps {
   isLoading: boolean;
   // Show only the first N trips; omit to show all
   previewCount?: number;
-  emptyMessage?: string;
+  emptyMessage: string;
   onViewTrip: (tripId: string) => void;
   onEditTrip: (tripId: string) => void;
 }
@@ -22,7 +22,7 @@ const TripList = ({
   trips,
   isLoading,
   previewCount,
-  emptyMessage = 'No upcoming trips yet. Plan one or join with a code.',
+  emptyMessage,
   onViewTrip,
   onEditTrip,
 }: TripListProps) => {
