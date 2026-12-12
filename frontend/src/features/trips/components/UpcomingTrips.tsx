@@ -59,7 +59,7 @@ const UpcomingTrips = ({
           to={ROUTES.TRIPS}
           className="h-10"
         >
-          All trips
+          My trips
         </Button>
       </Stack>
 
