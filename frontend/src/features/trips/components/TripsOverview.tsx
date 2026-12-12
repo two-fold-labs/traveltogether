@@ -19,12 +19,12 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
     await Promise.all([active.refetch(), upcoming.refetch()]);
   };
 
-  // Show the error if either list has never loaded. If a background refetch
+  // A list "failed" only if it has never loaded. If a background refetch
   // fails, keep showing the trips already in the cache.
-  if (
-    (active.isError && !active.data) ||
-    (upcoming.isError && !upcoming.data)
-  ) {
+  const isActiveFailed = active.isError && !active.data;
+  const isUpcomingFailed = upcoming.isError && !upcoming.data;
+
+  if (isActiveFailed && isUpcomingFailed) {
     return (
       <ErrorState
         title="Can't load your trips"
@@ -35,9 +35,8 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
     );
   }
 
-  const isLoading = active.isPending || upcoming.isPending;
-
-  // Empty while loading; the upcoming list shows skeletons until data arrives
+  // Per section, so retrying one list doesn't hide the other's trips.
+  // Live trips have no skeleton, so that section stays hidden while loading.
   const liveTrips = active.data?.trips ?? [];
   const upcomingTrips = upcoming.data?.trips ?? [];
 
@@ -45,11 +44,21 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
   // TODO(TT-22): open the edit page from onEditTrip
   return (
     <Stack spacing={6}>
-      {!isLoading && <LiveTrips trips={liveTrips} />}
+      {!active.isPending && (
+        <LiveTrips
+          trips={liveTrips}
+          isError={isActiveFailed}
+          isRetrying={active.isFetching}
+          onRetry={() => void active.refetch()}
+        />
+      )}
       <UpcomingTrips
         currentUserId={currentUserId}
         trips={upcomingTrips}
-        isLoading={isLoading}
+        isLoading={upcoming.isPending}
+        isError={isUpcomingFailed}
+        isRetrying={upcoming.isFetching}
+        onRetry={() => void upcoming.refetch()}
         onViewTrip={() => undefined}
         onEditTrip={() => undefined}
       />
