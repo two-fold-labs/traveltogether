@@ -25,12 +25,11 @@ const TripRoleChips = ({ value, onChange }: TripRoleChipsProps) => (
         <Chip
           key={filter}
           label={label}
-          size="small"
           color={isSelected ? 'primary' : 'default'}
           variant={isSelected ? 'filled' : 'outlined'}
           aria-pressed={isSelected}
           onClick={() => onChange(filter)}
-          className="font-semibold"
+          className="h-10 font-semibold"
         />
       );
     })}
