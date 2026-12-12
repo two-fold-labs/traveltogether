@@ -4,7 +4,11 @@ import { useSearchParams } from 'react-router';
 
 import ErrorState from '@/components/ui/ErrorState';
 
-import { TRIP_LIST_ROLE, type TripListRole } from '../constants';
+import {
+  TRIP_LIST_ROLE,
+  TRIP_LIST_VIEW,
+  type TripListRole,
+} from '../constants';
 import { useTrips } from '../hooks/useTrips';
 import {
   parseTripTimeTab,
@@ -25,7 +29,7 @@ const getEmptyMessage = (tab: TripTimeTab, role: TripListRole) => {
     return `No ${tab} trips for this filter.`;
   }
 
-  return tab === 'upcoming'
+  return tab === TRIP_LIST_VIEW.UPCOMING
     ? 'No upcoming trips yet. Plan one or join with a code.'
     : 'No past trips yet.';
 };
