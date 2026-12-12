@@ -39,7 +39,7 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
   const [role, setRole] = useState<TripListRole>(TRIP_LIST_ROLE.ALL);
 
-  const { data, isLoadingError, isFetching, isLoading, refetch } = useTrips(
+  const { data, isLoadingError, isFetching, isPending, refetch } = useTrips(
     tab,
     role,
   );
@@ -83,7 +83,7 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
           <TripList
             currentUserId={currentUserId}
             trips={trips}
-            isLoading={isLoading}
+            isLoading={isPending}
             emptyMessage={getEmptyMessage(tab, role)}
             onViewTrip={() => undefined}
             onEditTrip={() => undefined}
