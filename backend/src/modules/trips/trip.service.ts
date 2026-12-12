@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import { withTransaction } from '#config/db.js';
+import { env } from '#config/env.js';
 import {
   LOCATION_ADDRESS_MAX_LENGTH,
   LOCATION_NAME_MAX_LENGTH,
@@ -15,11 +16,15 @@ import type { PublicLocation } from '#types/public-location.js';
 import { clampText } from '#utils/clamp-text.js';
 
 import {
+  FINAL_TRIP_STATUSES,
   TRIP_ID_ALPHABET,
   TRIP_ID_MAX_ATTEMPTS,
   TRIP_ID_PREFIX,
   TRIP_ID_SUFFIX_LENGTH,
+  TRIP_LIST_ROLE,
   TRIP_STATUS,
+  type TripListRole,
+  type TripListView,
 } from './trip.constants.js';
 import { mapTrip, mapTripInvite } from './trip.mapper.js';
 import * as tripRepository from './trip.repository.js';
@@ -95,9 +100,18 @@ const createTrip = async (
   ]);
 };
 
+// The status a trip really has right now. The stored status stays `created`
+// until a job writes `expired` (TT-34), so an overdue trip is reported as
+// expired. isOverdue comes from the repository, computed by the database.
+const withEffectiveStatus = (trip: TripRow, isOverdue: boolean): TripRow =>
+  isOverdue ? { ...trip, status: TRIP_STATUS.EXPIRED } : trip;
+
 const getTrip = async (userId: string, tripId: string): Promise<PublicTrip> => {
   const tripWithDestination =
-    await tripRepository.findTripWithDestinationByTripId(tripId);
+    await tripRepository.findTripWithDestinationByTripId(
+      tripId,
+      env.overdueGraceHours,
+    );
 
   if (!tripWithDestination) {
     throw new NotFoundError('Trip not found.');
@@ -115,15 +129,30 @@ const getTrip = async (userId: string, tripId: string): Promise<PublicTrip> => {
   }
 
   return mapTrip(
-    tripWithDestination.trip,
+    withEffectiveStatus(
+      tripWithDestination.trip,
+      tripWithDestination.isOverdue,
+    ),
     tripWithDestination.location,
     tripParticipants,
   );
 };
 
-const getTrips = async (userId: string): Promise<PublicTripList> => {
+const getTrips = async (
+  userId: string,
+  view: TripListView | undefined,
+  role: TripListRole,
+): Promise<PublicTripList> => {
+  const isOwner =
+    role === TRIP_LIST_ROLE.ALL ? null : role === TRIP_LIST_ROLE.OWNER;
+
   const tripsWithDestination =
-    await tripRepository.findTripsWithDestinationByUserId(userId);
+    await tripRepository.findTripsWithDestinationByUserId(
+      userId,
+      view,
+      isOwner,
+      env.overdueGraceHours,
+    );
 
   if (tripsWithDestination.length === 0) {
     return { trips: [] };
@@ -148,8 +177,12 @@ const getTrips = async (userId: string): Promise<PublicTripList> => {
   }
 
   return {
-    trips: tripsWithDestination.map(({ trip, location }) =>
-      mapTrip(trip, location, participantsByTripRowId.get(trip.id) ?? []),
+    trips: tripsWithDestination.map(({ trip, location, isOverdue }) =>
+      mapTrip(
+        withEffectiveStatus(trip, isOverdue),
+        location,
+        participantsByTripRowId.get(trip.id) ?? [],
+      ),
     ),
   };
 };
@@ -168,8 +201,10 @@ const getTripInvite = async (
   userId: string,
   tripId: string,
 ): Promise<PublicTripInvite> => {
-  const invite =
-    await tripRepository.findTripWithDestinationAndHostByTripId(tripId);
+  const invite = await tripRepository.findTripWithDestinationAndHostByTripId(
+    tripId,
+    env.overdueGraceHours,
+  );
 
   if (!invite) {
     throw new NotFoundError('Trip not found.');
@@ -182,7 +217,7 @@ const getTripInvite = async (
     );
 
   return mapTripInvite(
-    invite.trip,
+    withEffectiveStatus(invite.trip, invite.isOverdue),
     invite.location,
     invite.hostName,
     participant !== undefined,
@@ -212,36 +247,36 @@ const joinTrip = async (
   tripId: string,
   sourceLocation: PublicLocation,
 ): Promise<JoinTripResult> => {
-  const tripWithDestination =
-    await tripRepository.findTripWithDestinationByTripId(tripId);
+  const tripWithOverdue = await tripRepository.findTripWithDestinationByTripId(
+    tripId,
+    env.overdueGraceHours,
+  );
 
-  if (!tripWithDestination) {
+  if (!tripWithOverdue) {
     throw new NotFoundError('Trip not found.');
   }
 
+  const tripWithDestination = {
+    trip: withEffectiveStatus(tripWithOverdue.trip, tripWithOverdue.isOverdue),
+    location: tripWithOverdue.location,
+  };
+
+  const existing = await tripRepository.findTripParticipantByTripRowIdAndUserId(
+    tripWithDestination.trip.id,
+    userId,
+  );
+
+  if (existing) {
+    return toJoinTripResult(tripWithDestination, false);
+  }
+
+  // Status is from the read before the transaction below. Re-fetch and lock
+  // the trip row inside it when end-trip can run concurrently with join.
+  if (FINAL_TRIP_STATUSES.includes(tripWithDestination.trip.status)) {
+    throw new ConflictError('This trip can no longer be joined.');
+  }
+
   return withTransaction(async () => {
-    const existing =
-      await tripRepository.findTripParticipantByTripRowIdAndUserId(
-        tripWithDestination.trip.id,
-        userId,
-      );
-
-    if (existing) {
-      return toJoinTripResult(tripWithDestination, false);
-    }
-
-    // Status is from the read before this transaction. Re-fetch and lock the
-    // trip row here when end-trip can run concurrently with join.
-    const tripStatus = tripWithDestination.trip.status;
-
-    if (
-      tripStatus === TRIP_STATUS.COMPLETED ||
-      tripStatus === TRIP_STATUS.CANCELLED ||
-      tripStatus === TRIP_STATUS.EXPIRED
-    ) {
-      throw new ConflictError('This trip has ended.');
-    }
-
     const location = await tripRepository.insertLocation({
       name: sourceLocation.name,
       address: sourceLocation.address,

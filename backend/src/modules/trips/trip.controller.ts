@@ -5,6 +5,7 @@ import { getUserId } from '#middlewares/auth.middleware.js';
 import {
   createTripSchema,
   getTripSchema,
+  getTripsSchema,
   joinTripSchema,
 } from './trip.schema.js';
 import * as tripService from './trip.service.js';
@@ -29,10 +30,11 @@ const createTrip: RequestHandler = async (req, res, next) => {
   }
 };
 
-const getTrips: RequestHandler = async (_req, res, next) => {
+const getTrips: RequestHandler = async (req, res, next) => {
   try {
     const userId = getUserId(res);
-    const response = await tripService.getTrips(userId);
+    const { view, role } = getTripsSchema.parse(req.query);
+    const response = await tripService.getTrips(userId, view, role);
 
     res.status(200).json(response);
   } catch (error) {

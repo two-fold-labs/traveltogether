@@ -55,7 +55,7 @@ A controller does four things: **parse input → call service → set status/coo
 | Request      | validated client input                                           | `z.infer` of the schema in `<entity>.schema.ts`  |
 | Public       | what the API exposes, camelCase, no secrets                      | `<entity>.types.ts`                              |
 
-Type names: [conventions.md](conventions.md#naming). Don't write a type nothing uses yet.
+Type names: [conventions.md](conventions.md#naming). Don't write a type nothing uses yet. Exception: export the `z.infer` type for each schema in `<entity>.schema.ts` even if nothing imports it yet, so every validated input has a named type next to its schema.
 
 Mapping row → public happens **once, in the service** (`toPublicUser`, or a `<entity>.mapper.ts` function the service calls). Type its return value with the public type; it is the API contract. Controllers only ever see public types. Details on row types: [database.md](database.md).
 
