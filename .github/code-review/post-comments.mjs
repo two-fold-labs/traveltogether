@@ -7,6 +7,36 @@ const MARKER = "<!-- code-review -->";
 const MAX_COMMENTS = 40;
 const MAX_BODY = 4000;
 const API_VERSION = "2022-11-28";
+const GIT_ESCAPES = { a: "\x07", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
+
+function unquoteGitPath(name) {
+  if (!name.startsWith('"') || !name.endsWith('"')) return name;
+  const bytes = [];
+  const body = name.slice(1, -1);
+  for (let index = 0; index < body.length; index += 1) {
+    if (body[index] !== "\\") {
+      bytes.push(...Buffer.from(body[index], "utf8"));
+      continue;
+    }
+    const octal = body.slice(index + 1, index + 4);
+    if (/^[0-7]{3}$/.test(octal)) {
+      bytes.push(parseInt(octal, 8));
+      index += 3;
+      continue;
+    }
+    const next = body[index + 1] ?? "";
+    bytes.push(...Buffer.from(GIT_ESCAPES[next] ?? next, "utf8"));
+    index += 1;
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
+// Git appends a tab to names containing spaces and quotes names with unusual characters.
+function newFilePath(header) {
+  let name = unquoteGitPath(header.slice(4).split("\t")[0]);
+  if (name.startsWith("b/")) name = name.slice(2);
+  return name === "/dev/null" ? null : name;
+}
 
 export function changedLines(diff) {
   const lines = new Set();
@@ -20,9 +50,7 @@ export function changedLines(diff) {
       continue;
     }
     if (raw.startsWith("+++ ")) {
-      let name = raw.slice(4);
-      if (name.startsWith("b/")) name = name.slice(2);
-      path = name === "/dev/null" ? null : name;
+      path = newFilePath(raw);
       continue;
     }
     if (raw.startsWith("@@")) {
@@ -47,6 +75,21 @@ export function changedLines(diff) {
   }
 
   return lines;
+}
+
+export function changedFiles(diff) {
+  const files = new Set();
+  for (const raw of diff.split(/\r?\n/)) {
+    if (!raw.startsWith("+++ ")) continue;
+    const path = newFilePath(raw);
+    if (path) files.add(path);
+  }
+  return files;
+}
+
+export function missingFiles(changed, reviewed) {
+  const seen = new Set(reviewed.flatMap((file) => [file, file.replace(/^b\//, "")]));
+  return [...changed].filter((file) => !seen.has(file));
 }
 
 function stripFence(text) {
@@ -112,16 +155,34 @@ function commentsObjectFromText(text) {
   throw new Error("review output did not contain a comments list");
 }
 
-export function extractComments(payload) {
+export function extractReview(payload) {
   let text = payload;
   try {
     const outer = JSON.parse(payload.trim());
     if (outer && typeof outer.result === "string") text = outer.result;
-    else if (outer && Array.isArray(outer.comments)) return cleanComments(outer.comments);
+    else if (outer && Array.isArray(outer.comments)) return cleanReview(outer);
   } catch {
     // The file may already be the assistant text.
   }
-  return cleanComments(commentsObjectFromText(text).comments);
+  return cleanReview(commentsObjectFromText(text));
+}
+
+function cleanReview(review) {
+  const reviewed = review.filesReviewed ?? [];
+  if (!Array.isArray(reviewed)) throw new Error("filesReviewed must be a list");
+  return {
+    comments: cleanComments(review.comments),
+    filesReviewed: reviewed.map(cleanPath).filter(Boolean),
+  };
+}
+
+function cleanPath(value) {
+  const path = String(value ?? "")
+    .trim()
+    .replaceAll("\\", "/")
+    .replace(/^\.\//, "");
+  if (!path || path.startsWith("/") || path.split("/").includes("..")) return null;
+  return path;
 }
 
 function cleanComments(comments) {
@@ -130,10 +191,8 @@ function cleanComments(comments) {
   const cleaned = [];
   for (const item of comments) {
     if (!item || typeof item !== "object") continue;
-    const path = String(item.path ?? "")
-      .replaceAll("\\", "/")
-      .replace(/^\.\//, "");
-    if (!path || path.startsWith("/") || path.split("/").includes("..")) continue;
+    const path = cleanPath(item.path);
+    if (!path) continue;
     const line = Number(item.line);
     const body = String(item.body ?? "").trim();
     if (!Number.isInteger(line) || line < 1 || !body) continue;
@@ -150,9 +209,21 @@ export function selectComments(comments, valid, existing) {
     if (!valid.has(key) || existing.has(key) || seen.has(key)) continue;
     seen.add(key);
     selected.push(comment);
-    if (selected.length >= MAX_COMMENTS) break;
   }
   return selected;
+}
+
+export function limitComments(comments) {
+  return { posted: comments.slice(0, MAX_COMMENTS), dropped: Math.max(0, comments.length - MAX_COMMENTS) };
+}
+
+export function annotationProperty(value) {
+  return value
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A")
+    .replaceAll(":", "%3A")
+    .replaceAll(",", "%2C");
 }
 
 async function request(method, url, token, body) {
@@ -216,14 +287,21 @@ async function postComment(repo, pr, token, commit, comment) {
 }
 
 async function run(reviewPath, diffPath) {
-  const comments = extractComments(readFileSync(reviewPath, "utf8"));
-  const valid = changedLines(readFileSync(diffPath, "utf8"));
+  const { comments, filesReviewed } = extractReview(readFileSync(reviewPath, "utf8"));
+  const diff = readFileSync(diffPath, "utf8");
+  const valid = changedLines(diff);
+  for (const file of missingFiles(changedFiles(diff), filesReviewed)) {
+    console.log(`::warning file=${annotationProperty(file)}::code review did not report reviewing this file`);
+  }
   const repo = process.env.GITHUB_REPOSITORY;
   const pr = process.env.PR_NUMBER;
   const commit = process.env.COMMIT_SHA;
   const token = process.env.GITHUB_TOKEN;
   const existing = await existingCommentLines(repo, pr, token);
-  const chosen = selectComments(comments, valid, existing);
+  const { posted: chosen, dropped } = limitComments(selectComments(comments, valid, existing));
+  if (dropped > 0) {
+    console.log(`::warning::code review returned ${dropped} more new comments than the limit of ${MAX_COMMENTS}; they were not posted`);
+  }
   console.log(`comments from review: ${comments.length}; posting: ${chosen.length}`);
   if (chosen.length === 0) return 0;
 
@@ -248,6 +326,16 @@ function selfTest() {
     "+  EXTRA: true,",
     "   STARTED: 'started',",
     " }",
+    "diff --git a/frontend/src/Old.tsx b/frontend/src/Old.tsx",
+    "--- a/frontend/src/Old.tsx",
+    "+++ /dev/null",
+    "@@ -1 +0,0 @@",
+    "-export const Old = null;",
+    "diff --git a/frontend/src/New.tsx b/frontend/src/New.tsx",
+    "--- /dev/null",
+    "+++ b/frontend/src/New.tsx",
+    "@@ -0,0 +1 @@",
+    "+export const New = null;",
     "",
   ].join("\n");
   const valid = changedLines(diff);
@@ -255,12 +343,69 @@ function selfTest() {
   if (!valid.has(`${file}:2`) || !valid.has(`${file}:3`) || !valid.has(`${file}:1`) || !valid.has(`${file}:4`)) {
     throw new Error(`unexpected diff lines: ${[...valid].join(", ")}`);
   }
+  const files = changedFiles(diff);
+  if (files.size !== 2 || !files.has(file) || !files.has("frontend/src/New.tsx")) {
+    throw new Error(`unexpected changed files: ${[...files].join(", ")}`);
+  }
+  const unusualDiff = [
+    "diff --git a/my file.ts b/my file.ts",
+    "--- /dev/null",
+    "+++ b/my file.ts\t",
+    "@@ -0,0 +1 @@",
+    "+a",
+    'diff --git "a/caf\\303\\251.ts" "b/caf\\303\\251.ts"',
+    "--- /dev/null",
+    '+++ "b/caf\\303\\251.ts"',
+    "@@ -0,0 +1 @@",
+    "+a",
+    "diff --git a/stamped.ts b/stamped.ts",
+    "--- /dev/null",
+    "+++ b/stamped.ts\t2026-01-01 00:00:00",
+    "@@ -0,0 +1 @@",
+    "+a",
+    'diff --git "a/quoted file.ts" "b/quoted file.ts"',
+    "--- /dev/null",
+    '+++ "b/quoted file.ts"',
+    "@@ -0,0 +1 @@",
+    "+a",
+    "",
+  ].join("\n");
+  const unusualFiles = changedFiles(unusualDiff);
+  const unusualLines = changedLines(unusualDiff);
+  if (
+    !unusualFiles.has("my file.ts") ||
+    !unusualFiles.has("café.ts") ||
+    !unusualFiles.has("stamped.ts") ||
+    !unusualFiles.has("quoted file.ts") ||
+    !unusualLines.has("my file.ts:1") ||
+    !unusualLines.has("café.ts:1") ||
+    !unusualLines.has("stamped.ts:1") ||
+    !unusualLines.has("quoted file.ts:1")
+  ) {
+    throw new Error(`unusual git paths parsed wrong: ${[...unusualFiles, ...unusualLines].join(", ")}`);
+  }
+  if (annotationProperty("a%b\r\nc:d,e") !== "a%25b%0D%0Ac%3Ad%2Ce") {
+    throw new Error(`annotation property not escaped: ${annotationProperty("a%b\r\nc:d,e")}`);
+  }
+  const many = Array.from({ length: MAX_COMMENTS + 2 }, (_, index) => ({ path: file, line: index + 1, body: "x" }));
+  const limited = limitComments(many);
+  if (limited.posted.length !== MAX_COMMENTS || limited.dropped !== 2 || limitComments([]).dropped !== 0) {
+    throw new Error(`comment limit wrong: posted ${limited.posted.length}, dropped ${limited.dropped}`);
+  }
+  let rejected = false;
+  try {
+    extractReview(JSON.stringify({ filesReviewed: file, comments: [] }));
+  } catch {
+    rejected = true;
+  }
+  if (!rejected) throw new Error("a filesReviewed that is not a list was accepted");
 
   const payload = JSON.stringify({
     type: "result",
     result: [
       "```json",
       JSON.stringify({
+        filesReviewed: [`./${file}`],
         comments: [
           { path: file, line: 3, body: "EXTRA is a new flag with no reader." },
           { path: "missing.ts", line: 1, body: "not in the diff" },
@@ -270,16 +415,30 @@ function selfTest() {
       "```",
     ].join("\n"),
   });
-  const comments = extractComments(payload);
+  const { comments, filesReviewed } = extractReview(payload);
+  const missing = missingFiles(files, filesReviewed);
+  if (missing.length !== 1 || missing[0] !== "frontend/src/New.tsx") {
+    throw new Error(`expected New.tsx to be reported missing, got ${JSON.stringify(missing)}`);
+  }
+  if (missingFiles(files, [`b/${file}`, "frontend/src/New.tsx"]).length !== 0) {
+    throw new Error("a filesReviewed entry with the b/ prefix was not matched");
+  }
+  const padded = extractReview(JSON.stringify({ filesReviewed: [` ${file}\t`], comments: [] }));
+  if (padded.filesReviewed[0] !== file) {
+    throw new Error(`filesReviewed entry was not trimmed: ${JSON.stringify(padded.filesReviewed)}`);
+  }
   const noisy = JSON.stringify({
     type: "result",
     result: `Earlier note { "path": "not-the-review" }.\n${JSON.stringify({
       comments: [{ path: file, line: 3, body: "EXTRA is a new flag with no reader." }],
     })}`,
   });
-  const fromNoisy = extractComments(noisy);
-  if (fromNoisy.length !== 1 || fromNoisy[0].path !== file) {
+  const fromNoisy = extractReview(noisy);
+  if (fromNoisy.comments.length !== 1 || fromNoisy.comments[0].path !== file) {
     throw new Error(`noisy agent output parsed wrong: ${JSON.stringify(fromNoisy)}`);
+  }
+  if (fromNoisy.filesReviewed.length !== 0 || missingFiles(files, fromNoisy.filesReviewed).length !== 2) {
+    throw new Error(`output without filesReviewed should report every file missing: ${JSON.stringify(fromNoisy)}`);
   }
   if (selectComments(comments, valid, new Set([`${file}:3`])).length !== 0) {
     throw new Error("duplicate comment was not skipped");
