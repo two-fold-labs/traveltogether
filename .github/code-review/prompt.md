@@ -18,4 +18,4 @@ Return only a JSON object, with no markdown fence and no text around it:
 
 {"filesReviewed":["frontend/src/Example.tsx"],"comments":[{"path":"frontend/src/Example.tsx","line":12,"body":"One concrete finding a reviewer can verify on this line."}]}
 
-`filesReviewed` lists every changed file you reviewed, relative to the repository root. `path` is relative to the repository root. `line` is the new-file line number in `.code-review-pr.diff`. `body` states the rule or the broken behavior in a few sentences. If there is nothing to report, still list the files: {"filesReviewed":["frontend/src/Example.tsx"],"comments":[]}.
+`filesReviewed` lists every changed file you reviewed, relative to the repository root. `path` is relative to the repository root. `line` is the line number in the new version of the file, counted from the `+` start in the diff's `@@` hunk headers, not a line number inside `.code-review-pr.diff` itself. `body` states the rule or the broken behavior in a few sentences. If there is nothing to report, still list the files: {"filesReviewed":["frontend/src/Example.tsx"],"comments":[]}.

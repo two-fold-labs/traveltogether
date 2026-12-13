@@ -371,12 +371,13 @@ function selfTest() {
     !unusualFiles.has("café.ts") ||
     !unusualFiles.has("stamped.ts") ||
     !unusualLines.has("my file.ts:1") ||
-    !unusualLines.has("café.ts:1")
+    !unusualLines.has("café.ts:1") ||
+    !unusualLines.has("stamped.ts:1")
   ) {
     throw new Error(`unusual git paths parsed wrong: ${[...unusualFiles, ...unusualLines].join(", ")}`);
   }
-  if (annotationProperty("a%b\nc:d,e") !== "a%25b%0Ac%3Ad%2Ce") {
-    throw new Error(`annotation property not escaped: ${annotationProperty("a%b\nc:d,e")}`);
+  if (annotationProperty("a%b\r\nc:d,e") !== "a%25b%0D%0Ac%3Ad%2Ce") {
+    throw new Error(`annotation property not escaped: ${annotationProperty("a%b\r\nc:d,e")}`);
   }
   const many = Array.from({ length: MAX_COMMENTS + 2 }, (_, index) => ({ path: file, line: index + 1, body: "x" }));
   const limited = limitComments(many);
