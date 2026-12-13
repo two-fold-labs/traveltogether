@@ -362,6 +362,11 @@ function selfTest() {
     "+++ b/stamped.ts\t2026-01-01 00:00:00",
     "@@ -0,0 +1 @@",
     "+a",
+    'diff --git "a/quoted file.ts" "b/quoted file.ts"',
+    "--- /dev/null",
+    '+++ "b/quoted file.ts"',
+    "@@ -0,0 +1 @@",
+    "+a",
     "",
   ].join("\n");
   const unusualFiles = changedFiles(unusualDiff);
@@ -370,9 +375,11 @@ function selfTest() {
     !unusualFiles.has("my file.ts") ||
     !unusualFiles.has("café.ts") ||
     !unusualFiles.has("stamped.ts") ||
+    !unusualFiles.has("quoted file.ts") ||
     !unusualLines.has("my file.ts:1") ||
     !unusualLines.has("café.ts:1") ||
-    !unusualLines.has("stamped.ts:1")
+    !unusualLines.has("stamped.ts:1") ||
+    !unusualLines.has("quoted file.ts:1")
   ) {
     throw new Error(`unusual git paths parsed wrong: ${[...unusualFiles, ...unusualLines].join(", ")}`);
   }
