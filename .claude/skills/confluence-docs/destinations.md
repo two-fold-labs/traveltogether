@@ -44,6 +44,7 @@ Feature hubs (one per feature; its Decisions are child pages):
 | Hub | Id | Child Decisions |
 | --- | --- | --- |
 | [Trip lifecycle](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/8519682/Trip+lifecycle) | `8519682` | Trip start is derived from journeys `8585217`, One active journey per user `8519703`, Journey arrival: manual and by location `8617985`, Trip end and the three grace periods `8552450`, Cancel vs delete `8585237`, Members and trip codes `8618005`, Admins and ownership transfer `8650753`, Upcoming and past trips `8585260` |
+| [Live location sharing](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/11862018/Live+location+sharing) | `11862018` | Idea (child, not a Decision yet): Pushing live locations: SSE vs WebSocket `11993089` |
 
 ## Authoring
 
