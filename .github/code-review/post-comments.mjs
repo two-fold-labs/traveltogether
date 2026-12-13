@@ -178,6 +178,7 @@ function cleanReview(review) {
 
 function cleanPath(value) {
   const path = String(value ?? "")
+    .trim()
     .replaceAll("\\", "/")
     .replace(/^\.\//, "");
   if (!path || path.startsWith("/") || path.split("/").includes("..")) return null;
@@ -421,6 +422,10 @@ function selfTest() {
   }
   if (missingFiles(files, [`b/${file}`, "frontend/src/New.tsx"]).length !== 0) {
     throw new Error("a filesReviewed entry with the b/ prefix was not matched");
+  }
+  const padded = extractReview(JSON.stringify({ filesReviewed: [` ${file}\t`], comments: [] }));
+  if (padded.filesReviewed[0] !== file) {
+    throw new Error(`filesReviewed entry was not trimmed: ${JSON.stringify(padded.filesReviewed)}`);
   }
   const noisy = JSON.stringify({
     type: "result",
