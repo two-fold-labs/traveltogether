@@ -25,9 +25,6 @@ const display = (
   return format(value) || EMPTY_VALUE;
 };
 
-const formatStopCount = (count: number): string =>
-  Number.isInteger(count) && count >= 0 ? String(count) : '';
-
 // The current user's planned route. Always rendered; unknown values show "--".
 const TripRouteStats = ({ route }: TripRouteStatsProps) => (
   <Stack
@@ -43,11 +40,6 @@ const TripRouteStats = ({ route }: TripRouteStatsProps) => (
     <StatItem
       label="Est. drive"
       value={display(route?.durationSeconds, formatDuration)}
-      className="flex-1"
-    />
-    <StatItem
-      label="Stops"
-      value={display(route?.stopCount, formatStopCount)}
       className="flex-1"
     />
   </Stack>
