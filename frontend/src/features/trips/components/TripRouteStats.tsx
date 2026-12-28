@@ -25,24 +25,31 @@ const display = (
   return format(value) || EMPTY_VALUE;
 };
 
-// The current user's planned route. Always rendered; unknown values show "--".
-const TripRouteStats = ({ route }: TripRouteStatsProps) => (
-  <Stack
-    direction="row"
-    divider={<Divider orientation="vertical" flexItem />}
-    className="rounded-2xl border border-border bg-background py-2.5 text-center"
-  >
-    <StatItem
-      label="Distance"
-      value={display(route?.distanceMeters, formatDistance)}
-      className="flex-1"
-    />
-    <StatItem
-      label="Est. drive"
-      value={display(route?.durationSeconds, formatDuration)}
-      className="flex-1"
-    />
-  </Stack>
-);
+// The current user's planned route. Hidden until there is one, which needs a
+// starting point (picked when starting a journey). Unknown values show "--".
+const TripRouteStats = ({ route }: TripRouteStatsProps) => {
+  if (!route) {
+    return null;
+  }
+
+  return (
+    <Stack
+      direction="row"
+      divider={<Divider orientation="vertical" flexItem />}
+      className="rounded-2xl border border-border bg-background py-2.5 text-center"
+    >
+      <StatItem
+        label="Distance"
+        value={display(route.distanceMeters, formatDistance)}
+        className="flex-1"
+      />
+      <StatItem
+        label="Est. drive"
+        value={display(route.durationSeconds, formatDuration)}
+        className="flex-1"
+      />
+    </Stack>
+  );
+};
 
 export default TripRouteStats;

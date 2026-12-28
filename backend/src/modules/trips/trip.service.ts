@@ -12,7 +12,6 @@ import {
   ValidationError,
 } from '#errors/app-error.js';
 import { googlePlacesClient } from '#integrations/google/places/google-places.client.js';
-import type { PublicLocation } from '#types/public-location.js';
 import { clampText } from '#utils/clamp-text.js';
 
 import {
@@ -76,12 +75,10 @@ const createTrip = async (
       });
 
       if (trip) {
-        // TODO: Using the destination location as source_location_id for now. Later, the UI will send the source location.
         const participant = await tripRepository.insertTripParticipant({
           tripRowId: trip.id,
           userId,
           isOwner: true,
-          sourceLocationId: location.id,
         });
 
         if (!participant) {
@@ -245,7 +242,6 @@ const toJoinTripResult = async (
 const joinTrip = async (
   userId: string,
   tripId: string,
-  sourceLocation: PublicLocation,
 ): Promise<JoinTripResult> => {
   const tripWithOverdue = await tripRepository.findTripWithDestinationByTripId(
     tripId,
@@ -270,35 +266,20 @@ const joinTrip = async (
     return toJoinTripResult(tripWithDestination, false);
   }
 
-  // Status is from the read before the transaction below. Re-fetch and lock
-  // the trip row inside it when end-trip can run concurrently with join.
+  // Status is from the read above. Re-fetch and lock the trip row in one
+  // transaction with the insert when end-trip can run concurrently with join.
   if (FINAL_TRIP_STATUSES.includes(tripWithDestination.trip.status)) {
     throw new ConflictError('This trip can no longer be joined.');
   }
 
-  return withTransaction(async () => {
-    const location = await tripRepository.insertLocation({
-      name: sourceLocation.name,
-      address: sourceLocation.address,
-      lat: sourceLocation.lat,
-      lng: sourceLocation.lng,
-    });
-
-    const participant = await tripRepository.insertTripParticipant({
-      tripRowId: tripWithDestination.trip.id,
-      userId,
-      isOwner: false,
-      sourceLocationId: location.id,
-    });
-
-    // A concurrent join can win the unique constraint. The locations row
-    // inserted above is then unused; harmless.
-    if (!participant) {
-      return toJoinTripResult(tripWithDestination, false);
-    }
-
-    return toJoinTripResult(tripWithDestination, true);
+  const participant = await tripRepository.insertTripParticipant({
+    tripRowId: tripWithDestination.trip.id,
+    userId,
+    isOwner: false,
   });
+
+  // No row means a concurrent join by the same user won the unique constraint.
+  return toJoinTripResult(tripWithDestination, participant !== undefined);
 };
 
 export { createTrip, getTrip, getTripInvite, getTrips, joinTrip };
