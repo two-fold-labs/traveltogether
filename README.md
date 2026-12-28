@@ -9,7 +9,7 @@ This repository is proprietary. Viewing it does not grant any rights. You may no
 - Create a trip with a name, destination, and arrival time
 - Search destinations with Google Places
 - Invite friends with a trip code or join link; they preview the trip before joining
-- See upcoming trips on the home page, and upcoming and past trips in My Trips, filtered by role
+- See live and upcoming trips on the home page, and upcoming and past trips in My Trips, filtered by role
 - Start as a guest, with no account required
 
 ## Stack

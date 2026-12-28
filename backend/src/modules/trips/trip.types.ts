@@ -45,7 +45,8 @@ export type TripParticipantRow = {
   user_id: string;
   is_owner: boolean;
   joined_at: Date;
-  // null until the participant picks a starting point when starting a journey
+  // null until the participant picks a starting point when starting a journey.
+  // People who joined before migration 7 may already have one.
   source_location_id: string | null;
 };
 
