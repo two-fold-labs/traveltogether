@@ -7,8 +7,6 @@ import Logo from '@/components/ui/Logo';
 import { JoinTripButton, CreateTripButton } from '@/features/trips';
 import { ROUTES } from '@/lib/routes';
 
-import LocationShareButton from './LocationShareButton';
-
 interface HeaderProps {
   onJoinTrip: () => void;
 }
@@ -19,14 +17,9 @@ const Header = ({ onJoinTrip }: HeaderProps) => (
       disableGutters
       className="mx-auto w-full max-w-4xl justify-between gap-2 px-3 sm:px-4"
     >
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <Link to={ROUTES.HOME}>
-          <Logo />
-        </Link>
-        <div className="border-l border-border pl-2">
-          <LocationShareButton />
-        </div>
-      </div>
+      <Link to={ROUTES.HOME} className="flex items-center">
+        <Logo />
+      </Link>
 
       <nav
         aria-label="Primary"

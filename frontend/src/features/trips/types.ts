@@ -110,5 +110,4 @@ export interface GetTripsResponse {
 export interface TripRouteSummary {
   distanceMeters: number | null;
   durationSeconds: number | null;
-  stopCount: number | null; // stops on the way; the destination is not counted
 }
