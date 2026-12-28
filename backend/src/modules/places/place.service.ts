@@ -11,9 +11,8 @@ import { clampText } from '#utils/clamp-text.js';
 
 import { CURRENT_LOCATION_NAME } from './place.constants.js';
 
-// Google's labels have no length limit. Clamp them to what we can store:
-// LOCATION_NAME_MAX_LENGTH is the `locations.name` column size, and
-// LOCATION_ADDRESS_MAX_LENGTH is our own limit (`address` is TEXT).
+// Google's labels have no length limit. Clamp them to the same limits as saved
+// locations, so a place reads the same here as it does on a trip.
 
 const getSearchPlaceSuggestions = (
   searchText: string,

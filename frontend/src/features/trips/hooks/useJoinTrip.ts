@@ -7,7 +7,7 @@ const useJoinTrip = () => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: (tripId: string) => joinTrip(tripId),
+    mutationFn: joinTrip,
     onSuccess: async (_data, tripId) => {
       // Drop the cached invite so a later visit fetches it fresh and shows
       // "already joined", not a stale join form. Removing (unlike
