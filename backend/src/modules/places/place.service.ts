@@ -14,8 +14,8 @@ import { CURRENT_LOCATION_NAME } from './place.constants.js';
 // Google's labels have no length limit. Clamp them to the same limits as saved
 // locations, so a place reads the same here as it does on a trip.
 //
-// Nothing in the app calls getPlaceLocation or reversePlaceLocation yet. They are
-// kept for Start Journey (TT-29), where a participant picks a starting point.
+// No client calls GET /places/:placeId or GET /places/reverse yet. They are kept
+// for Start Journey (TT-29), where a participant picks a starting point.
 
 const getSearchPlaceSuggestions = (
   searchText: string,
