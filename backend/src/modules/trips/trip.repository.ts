@@ -9,6 +9,7 @@ import {
 import type {
   LocationRow,
   TripParticipantRow,
+  TripParticipantWithNameRow,
   TripRow,
   TripWithDestinationAndHostRow,
   TripWithDestinationAndOverdueRow,
@@ -229,28 +230,32 @@ const findTripParticipantByTripRowIdAndUserId = async (
   return result.rows[0];
 };
 
-const findTripParticipantsByTripRowId = async (tripRowId: string) => {
+const findTripParticipantsByTripRowId = async (
+  tripRowId: string,
+): Promise<TripParticipantWithNameRow[]> => {
   const db = getDb();
   const text = `SELECT
-                  id, trip_row_id, user_id, is_owner, joined_at, source_location_id
-                  FROM trip_participants
-                  WHERE trip_row_id = $1
-                  ORDER BY joined_at, id ASC`;
+                  tp.id, tp.trip_row_id, tp.user_id, tp.is_owner, tp.joined_at, tp.source_location_id, u.name
+                  FROM trip_participants tp INNER JOIN users u ON tp.user_id = u.id
+                  WHERE tp.trip_row_id = $1
+                  ORDER BY tp.joined_at, tp.id ASC`;
   const values = [tripRowId];
-  const result = await db.query<TripParticipantRow>(text, values);
+  const result = await db.query<TripParticipantWithNameRow>(text, values);
 
   return result.rows;
 };
 
-const findTripParticipantsByTripRowIds = async (tripRowIds: string[]) => {
+const findTripParticipantsByTripRowIds = async (
+  tripRowIds: string[],
+): Promise<TripParticipantWithNameRow[]> => {
   const db = getDb();
   const text = `SELECT
-                  id, trip_row_id, user_id, is_owner, joined_at, source_location_id
-                  FROM trip_participants
-                  WHERE trip_row_id = ANY($1::uuid[])
-                  ORDER BY joined_at, id ASC`;
+                  tp.id, tp.trip_row_id, tp.user_id, tp.is_owner, tp.joined_at, tp.source_location_id, u.name
+                  FROM trip_participants tp INNER JOIN users u ON tp.user_id = u.id
+                  WHERE tp.trip_row_id = ANY($1::uuid[])
+                  ORDER BY tp.joined_at, tp.id ASC`;
   const values = [tripRowIds];
-  const result = await db.query<TripParticipantRow>(text, values);
+  const result = await db.query<TripParticipantWithNameRow>(text, values);
 
   return result.rows;
 };

@@ -5,7 +5,7 @@ import type {
   PublicParticipant,
   PublicTrip,
   PublicTripInvite,
-  TripParticipantRow,
+  TripParticipantWithNameRow,
   TripRow,
 } from './trip.types.js';
 
@@ -19,7 +19,7 @@ const mapLocation = (location: LocationRow): PublicLocation => ({
 export function mapTrip(
   trip: TripRow,
   location: LocationRow,
-  participants: TripParticipantRow[],
+  participants: TripParticipantWithNameRow[],
 ): PublicTrip {
   const participantsDetails: PublicParticipant[] = participants.map(
     (participant) => {
@@ -27,6 +27,7 @@ export function mapTrip(
         id: participant.id,
         tripId: trip.trip_id,
         userId: participant.user_id,
+        userName: participant.name,
         isOwner: participant.is_owner,
         joinedAt: participant.joined_at,
       };
