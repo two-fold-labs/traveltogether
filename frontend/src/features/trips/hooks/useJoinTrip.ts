@@ -20,7 +20,11 @@ const useJoinTrip = () => {
           queryKey: tripKeys.list(),
           refetchType: 'all',
         }),
-        queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) }),
+        // The trip page opens next, and may have cached "not found"
+        queryClient.invalidateQueries({
+          queryKey: tripKeys.detail(tripId),
+          refetchType: 'all',
+        }),
       ]);
     },
   });

@@ -38,7 +38,7 @@ const TripNotFound = ({ tripId }: TripNotFoundProps) => {
         <Button
           variant="contained"
           fullWidth
-          className="h-12 rounded-2xl"
+          size="large"
           component={Link}
           to={joinTripPath(tripCode)}
           replace

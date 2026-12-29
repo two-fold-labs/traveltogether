@@ -71,12 +71,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
           <Typography>{trip.destination.name}</Typography>
 
           <TripInviteShare trip={trip}>
-            <Button
-              variant="contained"
-              fullWidth
-              className="h-12 rounded-2xl"
-              onClick={onDone}
-            >
+            <Button variant="contained" fullWidth size="large" onClick={onDone}>
               Done
             </Button>
           </TripInviteShare>

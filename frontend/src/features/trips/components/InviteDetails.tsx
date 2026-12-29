@@ -91,7 +91,7 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
           variant="contained"
           fullWidth
           disabled={mutation.isPending}
-          className="h-12 rounded-2xl"
+          size="large"
           onClick={handleJoin}
         >
           {mutation.isPending ? 'Joining...' : 'Join trip'}
@@ -99,7 +99,7 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
         <Button
           variant="subtle"
           fullWidth
-          className="h-12 rounded-2xl"
+          size="large"
           component={Link}
           to={ROUTES.HOME}
         >

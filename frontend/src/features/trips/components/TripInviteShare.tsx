@@ -57,7 +57,7 @@ const TripInviteShare = ({ trip, children }: TripInviteShareProps) => {
         <Button
           variant="subtle"
           fullWidth
-          className="h-12 rounded-2xl"
+          size="large"
           startIcon={<Icon name={linkSucceeded ? 'check' : 'shareNodes'} />}
           onClick={() =>
             void shareLink({ title: trip.name, url: inviteUrl(trip.tripId) })

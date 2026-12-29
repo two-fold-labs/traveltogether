@@ -21,7 +21,7 @@ const InviteAlreadyJoined = ({
       <Button
         variant="contained"
         fullWidth
-        className="h-12 rounded-2xl"
+        size="large"
         component={Link}
         to={tripPath(tripId)}
         replace

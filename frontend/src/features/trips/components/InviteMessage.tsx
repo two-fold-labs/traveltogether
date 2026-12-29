@@ -29,7 +29,7 @@ const InviteMessage = ({ title, children, action }: InviteMessageProps) => (
       <Button
         variant={action ? 'subtle' : 'contained'}
         fullWidth
-        className="h-12 rounded-2xl"
+        size="large"
         component={Link}
         to={ROUTES.HOME}
       >
