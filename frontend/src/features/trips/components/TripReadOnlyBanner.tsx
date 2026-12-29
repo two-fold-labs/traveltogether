@@ -6,9 +6,9 @@ import type { TripStatus } from '../types';
 
 // Only final statuses have a message; other trips show no banner
 const READ_ONLY_MESSAGE: Partial<Record<TripStatus, string>> = {
-  completed: 'This trip has ended, so it is read-only.',
-  cancelled: 'This trip was cancelled, so it is read-only.',
-  expired: 'This trip has expired, so it is read-only.',
+  completed: 'This trip has ended.',
+  cancelled: 'This trip was cancelled.',
+  expired: 'This trip has expired.',
 };
 
 interface TripReadOnlyBannerProps {
