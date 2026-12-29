@@ -6,7 +6,7 @@ import { tripPath } from '@/lib/routes';
 
 import { TRIP_LIST_VIEW } from '../constants';
 import { useTrips } from '../hooks/useTrips';
-import type { TripPageState } from '../tripPageOrigin';
+import { type TripPageState } from '../tripPageOrigin';
 import LiveTrips from './LiveTrips';
 import UpcomingTrips from './UpcomingTrips';
 

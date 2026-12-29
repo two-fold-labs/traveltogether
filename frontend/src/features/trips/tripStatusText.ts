@@ -1,7 +1,7 @@
 import { formatRelativeTime, isFutureDate } from '@/lib/formatDate';
 
 import { FINAL_TRIP_STATUSES } from './constants';
-import type { Trip, TripStatus } from './types';
+import { type Trip, type TripStatus } from './types';
 
 const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
   active: 'Live',

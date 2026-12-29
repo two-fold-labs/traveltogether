@@ -2,7 +2,7 @@ import Avatar from '@mui/material/Avatar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import type { TripParticipant } from '../types';
+import { type TripParticipant } from '../types';
 import TripRoleBadge from './TripRoleBadge';
 
 interface TripParticipantRowProps {

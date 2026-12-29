@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography';
 
 import { isTripOwner } from '../isTripOwner';
 import { getTripStatusText } from '../tripStatusText';
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import TripBackLink from './TripBackLink';
 import TripRoleBadge from './TripRoleBadge';
 

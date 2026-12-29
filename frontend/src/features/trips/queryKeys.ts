@@ -1,4 +1,4 @@
-import type { TripListRole, TripListView } from './constants';
+import { type TripListRole, type TripListView } from './constants';
 
 const tripKeys = {
   all: () => ['trips'] as const,

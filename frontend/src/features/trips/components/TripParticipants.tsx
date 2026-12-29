@@ -1,6 +1,6 @@
 import Stack from '@mui/material/Stack';
 
-import type { TripParticipant } from '../types';
+import { type TripParticipant } from '../types';
 import TripParticipantRow from './TripParticipantRow';
 import TripSectionHeading from './TripSectionHeading';
 

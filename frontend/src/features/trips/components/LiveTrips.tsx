@@ -2,7 +2,7 @@ import Stack from '@mui/material/Stack';
 
 import ErrorState from '@/components/ui/ErrorState';
 
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import LiveTripCard from './LiveTripCard';
 
 interface LiveTripsProps {

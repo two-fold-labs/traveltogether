@@ -24,12 +24,16 @@ interface TripDetailsProps {
 const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
   const { data: trip, error, isPending, isFetching, refetch } = useTrip(tripId);
 
-  if (isPending) {
+  const isNotFound = !!error && NOT_FOUND_STATUSES.includes(error.status);
+
+  // A cached "not found" may be out of date, e.g. after joining, so wait for
+  // the refetch instead of showing it
+  if (isPending || (isNotFound && isFetching)) {
     return <TripDetailsSkeleton />;
   }
 
   // Checked before the cached trip: a refetch can find that it is gone
-  if (error && NOT_FOUND_STATUSES.includes(error.status)) {
+  if (isNotFound) {
     return <TripNotFound />;
   }
 

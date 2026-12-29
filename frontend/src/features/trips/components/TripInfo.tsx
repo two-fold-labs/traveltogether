@@ -2,7 +2,7 @@ import Stack from '@mui/material/Stack';
 
 import { formatDateTime } from '@/lib/formatDate';
 
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import TripInfoField from './TripInfoField';
 import TripSectionHeading from './TripSectionHeading';
 

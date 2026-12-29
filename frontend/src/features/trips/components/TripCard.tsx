@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/formatDate';
 import { FINAL_TRIP_STATUSES } from '../constants';
 import { isTripOwner } from '../isTripOwner';
 import { getTripStatusText } from '../tripStatusText';
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import TripBadge from './TripBadge';
 import TripParticipantStack from './TripParticipantStack';
 import TripRoleBadge from './TripRoleBadge';

@@ -50,10 +50,13 @@ const useJoinTrip = () => {
       // flashes before the call site navigates home
       queryClient.removeQueries({ queryKey: tripKeys.invite(tripId) });
 
-      await queryClient.invalidateQueries({
-        queryKey: tripKeys.list(),
-        refetchType: 'all',
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: tripKeys.list(),
+          refetchType: 'all',
+        }),
+        queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) }),
+      ]);
     },
   });
 

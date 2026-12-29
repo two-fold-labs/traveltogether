@@ -3,7 +3,7 @@ import AvatarGroup from '@mui/material/AvatarGroup';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import type { TripParticipant } from '../types';
+import { type TripParticipant } from '../types';
 
 // Includes the "+N" avatar when there are more participants
 const MAX_AVATARS = 5;

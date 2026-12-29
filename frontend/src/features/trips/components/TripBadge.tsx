@@ -1,5 +1,5 @@
 import Typography from '@mui/material/Typography';
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 const TONE_CLASS = {
   brand: 'border-transparent bg-primary/15 text-primary',

@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import TripInviteShare from './TripInviteShare';
 import TripSectionHeading from './TripSectionHeading';
 

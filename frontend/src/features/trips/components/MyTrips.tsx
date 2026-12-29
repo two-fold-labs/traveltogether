@@ -16,7 +16,7 @@ import {
   TRIP_TAB_PARAM,
   type TripTimeTab,
 } from '../myTripsFilters';
-import type { TripPageState } from '../tripPageOrigin';
+import { type TripPageState } from '../tripPageOrigin';
 import MyTripsHeader from './MyTripsHeader';
 import TripList from './TripList';
 import TripRoleChips from './TripRoleChips';

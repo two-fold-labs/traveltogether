@@ -2,7 +2,7 @@ import Alert from '@mui/material/Alert';
 
 import { Icon } from '@/components/ui/Icon';
 
-import type { TripStatus } from '../types';
+import { type TripStatus } from '../types';
 
 // Only final statuses have a message; other trips show no banner
 const READ_ONLY_MESSAGE: Partial<Record<TripStatus, string>> = {

@@ -1,15 +1,15 @@
 import { request } from '@/lib/apiClient';
 
-import type { TripListRole, TripListView } from './constants';
-import type {
-  CreateTripRequest,
-  GetTripsResponse,
-  JoinTripRequest,
-  JoinTripResponse,
-  PlaceSearchResponse,
-  Trip,
-  TripDestination,
-  TripInviteResponse,
+import { type TripListRole, type TripListView } from './constants';
+import {
+  type CreateTripRequest,
+  type GetTripsResponse,
+  type JoinTripRequest,
+  type JoinTripResponse,
+  type PlaceSearchResponse,
+  type Trip,
+  type TripDestination,
+  type TripInviteResponse,
 } from './types';
 
 const searchPlaces = async (
