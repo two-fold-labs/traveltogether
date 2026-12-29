@@ -8,7 +8,7 @@ import {
   type Trip,
   useCreateTrip,
 } from '@/features/trips';
-import { ROUTES } from '@/lib/routes';
+import { tripPath } from '@/lib/routes';
 
 const CreateTripPage = () => {
   const mutation = useCreateTrip();
@@ -37,8 +37,13 @@ const CreateTripPage = () => {
   };
 
   const handleDone = () => {
-    setSavedTrip(null);
-    void navigate(ROUTES.HOME, { replace: true });
+    if (!savedTrip) {
+      return;
+    }
+
+    // The dialog stays open until this page unmounts, so the submitted form
+    // doesn't show again on the way to the trip
+    void navigate(tripPath(savedTrip.tripId), { replace: true });
   };
 
   return (

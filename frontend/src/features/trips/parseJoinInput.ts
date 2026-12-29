@@ -2,7 +2,7 @@
 // (no I, L, O, 0, 1). Keep in sync with backend trip.constants.ts.
 const TRIP_CODE_PATTERN = /^TT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
 
-const normalizeCode = (value: string): string | null => {
+const normalizeTripCode = (value: string): string | null => {
   let decoded = value;
 
   try {
@@ -27,7 +27,7 @@ const codeFromPathname = (pathname: string): string | null => {
     return null;
   }
 
-  return normalizeCode(match[1]);
+  return normalizeTripCode(match[1]);
 };
 
 // Accepts a raw trip ID (TT-…) or a pasted /join/… URL. Continue never joins.
@@ -54,7 +54,7 @@ const parseJoinInput = (raw: string): string | null => {
     return fromPath;
   }
 
-  return normalizeCode(value);
+  return normalizeTripCode(value);
 };
 
-export { parseJoinInput };
+export { normalizeTripCode, parseJoinInput };

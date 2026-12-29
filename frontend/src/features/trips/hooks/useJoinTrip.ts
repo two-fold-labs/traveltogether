@@ -12,7 +12,7 @@ const useJoinTrip = () => {
       // Drop the cached invite so a later visit fetches it fresh and shows
       // "already joined", not a stale join form. Removing (unlike
       // invalidating) doesn't notify this page's observer, so nothing
-      // flashes before the call site navigates home
+      // flashes before the call site opens the trip
       queryClient.removeQueries({ queryKey: tripKeys.invite(tripId) });
 
       await Promise.all([

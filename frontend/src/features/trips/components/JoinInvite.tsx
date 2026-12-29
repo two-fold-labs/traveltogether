@@ -41,12 +41,18 @@ const JoinInvite = ({ tripId }: JoinInviteProps) => {
     );
   }
 
-  if (FINAL_TRIP_STATUSES.includes(data.trip.status)) {
-    return <InviteEnded tripName={data.trip.name} />;
+  // Checked before the status: members can still open a trip that has ended
+  if (data.trip.alreadyJoined) {
+    return (
+      <InviteAlreadyJoined
+        tripId={data.trip.tripId}
+        tripName={data.trip.name}
+      />
+    );
   }
 
-  if (data.trip.alreadyJoined) {
-    return <InviteAlreadyJoined tripName={data.trip.name} />;
+  if (FINAL_TRIP_STATUSES.includes(data.trip.status)) {
+    return <InviteEnded tripName={data.trip.name} />;
   }
 
   // Keyed so mutation and form state reset when :tripId changes on the same route.

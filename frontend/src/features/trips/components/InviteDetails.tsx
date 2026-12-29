@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import { Link, useNavigate } from 'react-router';
 
 import { formatDateTime } from '@/lib/formatDate';
-import { ROUTES } from '@/lib/routes';
+import { ROUTES, tripPath } from '@/lib/routes';
 
 import { useJoinTrip } from '../hooks/useJoinTrip';
 import { type TripInvite } from '../types';
@@ -23,7 +23,7 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
   const handleJoin = () => {
     mutation.mutate(trip.tripId, {
       onSuccess: () => {
-        void navigate(ROUTES.HOME, { replace: true });
+        void navigate(tripPath(trip.tripId), { replace: true });
       },
     });
   };

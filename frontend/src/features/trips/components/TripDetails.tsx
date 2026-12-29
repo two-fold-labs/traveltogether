@@ -32,7 +32,7 @@ const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
 
   // Checked before the cached trip: a refetch can find that it is gone
   if (isNotFound) {
-    return <TripNotFound />;
+    return <TripNotFound tripId={tripId} />;
   }
 
   if (!trip) {
