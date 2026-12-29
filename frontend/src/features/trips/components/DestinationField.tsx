@@ -6,7 +6,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 import { MIN_SEARCH_LENGTH, usePlaceSearch } from '../hooks/usePlaceSearch';
@@ -20,7 +20,6 @@ interface DestinationFieldProps {
   originLat: string;
   originLng: string;
   error?: string;
-  selectedIcon?: IconName;
 }
 
 const DestinationField = ({
@@ -30,7 +29,6 @@ const DestinationField = ({
   originLat,
   originLng,
   error,
-  selectedIcon = 'flagCheckered',
 }: DestinationFieldProps) => {
   const [inputValue, setInputValue] = useState(value?.name ?? '');
   const debouncedInputValue = useDebouncedValue(inputValue, 300);
@@ -118,7 +116,7 @@ const DestinationField = ({
         >
           <Stack direction="row" spacing={3} className="min-w-0 items-center">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success">
-              <Icon name={selectedIcon} />
+              <Icon name="flagCheckered" />
             </span>
             <span className="min-w-0">
               <Typography variant="body2" className="truncate font-bold">

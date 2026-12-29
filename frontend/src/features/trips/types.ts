@@ -89,11 +89,6 @@ export interface TripInviteResponse {
   trip: TripInvite;
 }
 
-// Backend: JoinTripBody
-export interface JoinTripRequest {
-  sourceLocation: TripDestination;
-}
-
 // Backend: joinTrip controller body `{ trip: PublicTrip }`
 export interface JoinTripResponse {
   trip: Trip;
