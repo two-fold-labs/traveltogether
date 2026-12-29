@@ -5,21 +5,19 @@ const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const DATE_TIME_OPTIONS = {
   weekday: 'short',
   month: 'short',
   day: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
-});
+} as const satisfies Intl.DateTimeFormatOptions;
+
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, DATE_TIME_OPTIONS);
 
 const dateTimeWithYearFormatter = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
+  ...DATE_TIME_OPTIONS,
   year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
 });
 
 const relativeFormatter = new Intl.RelativeTimeFormat(undefined, {

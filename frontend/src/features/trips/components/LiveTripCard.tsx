@@ -10,7 +10,7 @@ import TripParticipantStack from './TripParticipantStack';
 
 // The card's bg-success/5 over the page background, as one opaque color
 const AVATAR_SURFACE_CLASS =
-  'border-[color-mix(in_oklab,var(--color-success)_5%,var(--color-background))] bg-[color-mix(in_oklab,var(--color-success)_5%,var(--color-background))]';
+  '[--avatar-surface:color-mix(in_oklab,var(--color-success)_5%,var(--color-background))] border-(--avatar-surface) bg-(--avatar-surface)';
 
 interface LiveTripCardProps {
   trip: Trip;

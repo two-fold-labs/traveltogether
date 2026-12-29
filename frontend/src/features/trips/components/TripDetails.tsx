@@ -46,6 +46,7 @@ const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
       <Stack spacing={4}>
         <TripBackLink />
         <ErrorState
+          size="page"
           title="Can't load this trip"
           message="Something went wrong while loading this trip. Try again in a moment."
           onRetry={() => void refetch()}

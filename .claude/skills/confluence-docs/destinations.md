@@ -39,9 +39,9 @@ Keep the Cursor and Claude copies identical (`.cursor/skills/confluence-docs/` a
 
 Legacy API endpoint pages (do not add new ones; keep each one accurate when its endpoint's contract changes; retire with the user's OK once Swagger is live): Health `2949138`, Guest login `2785286`, Search places `3309569`, Create trip `2556071`, List trips `3342337`, Get trip `3375105`. Contract stays last in the folder.
 
-Feature hubs (one per feature; its Decisions are child pages):
+Feature hubs (one per feature; its Decisions and Ideas are child pages):
 
-| Hub | Id | Child Decisions |
+| Hub | Id | Child pages |
 | --- | --- | --- |
 | [Trip lifecycle](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/8519682/Trip+lifecycle) | `8519682` | Trip start is derived from journeys `8585217`, One active journey per user `8519703`, Journey arrival: manual and by location `8617985`, Trip end and the three grace periods `8552450`, Cancel vs delete `8585237`, Members and trip codes `8618005`, Admins and ownership transfer `8650753`, Upcoming and past trips `8585260` |
 | [Live location sharing](https://two-fold-labs.atlassian.net/wiki/spaces/TTP/pages/11862018/Live+location+sharing) | `11862018` | Idea (child, not a Decision yet): Pushing live locations: SSE vs WebSocket `11993089` |
