@@ -143,13 +143,15 @@ let theme = createTheme({
         },
       },
       variants: [
-        // main action of a page, form or dialog (Join trip, Done)
+        // tall buttons, primary or secondary (Join trip, Cancel, Share link)
         {
           props: { size: 'large' },
           style: ({ theme }) => ({
             height: theme.spacing(12), // 48px
             borderRadius: theme.spacing(4), // rounded-2xl
-            fontSize: fontSize.xs, // MUI's large size would enlarge it
+            // MUI's large size would enlarge it; its padding is already
+            // overridden by root above
+            fontSize: fontSize.xs,
           }),
         },
         // contained + primary = brand gradient (every Create-style button gets it)
