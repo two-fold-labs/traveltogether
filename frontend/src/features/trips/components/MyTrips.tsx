@@ -1,8 +1,9 @@
 import Stack from '@mui/material/Stack';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import ErrorState from '@/components/ui/ErrorState';
+import { tripPath } from '@/lib/routes';
 
 import {
   TRIP_LIST_ROLE,
@@ -15,6 +16,7 @@ import {
   TRIP_TAB_PARAM,
   type TripTimeTab,
 } from '../myTripsFilters';
+import type { TripPageState } from '../tripPageOrigin';
 import MyTripsHeader from './MyTripsHeader';
 import TripList from './TripList';
 import TripRoleChips from './TripRoleChips';
@@ -35,6 +37,7 @@ const getEmptyMessage = (tab: TripTimeTab, role: TripListRole) => {
 };
 
 const MyTrips = ({ currentUserId }: MyTripsProps) => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
   const [role, setRole] = useState<TripListRole>(TRIP_LIST_ROLE.ALL);
@@ -58,7 +61,12 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
 
   const trips = data?.trips ?? [];
 
-  // TODO(TT-21): open the trip page from onViewTrip
+  const openTrip = (tripId: string) => {
+    const state: TripPageState = { from: tab };
+
+    void navigate(tripPath(tripId), { state });
+  };
+
   // TODO(TT-22): open the edit page from onEditTrip
   return (
     <Stack spacing={5}>
@@ -85,7 +93,7 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
             trips={trips}
             isLoading={isPending}
             emptyMessage={getEmptyMessage(tab, role)}
-            onViewTrip={() => undefined}
+            onViewTrip={openTrip}
             onEditTrip={() => undefined}
           />
         )}

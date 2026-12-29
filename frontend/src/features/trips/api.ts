@@ -58,6 +58,15 @@ const getTrips = async (
   });
 };
 
+const getTrip = async (tripId: string, signal?: AbortSignal) => {
+  const path = `/trips/${encodeURIComponent(tripId)}`;
+
+  return request<Trip>(path, {
+    method: 'GET',
+    signal,
+  });
+};
+
 const getTripInvite = async (tripId: string, signal?: AbortSignal) => {
   const path = `/trips/${encodeURIComponent(tripId)}/invite`;
 
@@ -90,6 +99,7 @@ export {
   searchPlaces,
   createTrip,
   getTrips,
+  getTrip,
   getTripInvite,
   getPlaceDetails,
   joinTrip,

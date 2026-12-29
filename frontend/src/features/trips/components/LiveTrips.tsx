@@ -33,6 +33,7 @@ const LiveTrips = ({
     return null;
   }
 
+  // onOpen stays unwired until the live trip view exists (Live location sharing)
   return (
     <Stack spacing={3}>
       {trips.map((trip) => (

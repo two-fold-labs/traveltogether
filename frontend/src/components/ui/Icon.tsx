@@ -35,6 +35,7 @@ import {
   faCopy,
   faCheck,
   faShareNodes,
+  faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons';
 import {
   FontAwesomeIcon,
@@ -77,6 +78,7 @@ const icons = {
   copy: faCopy,
   check: faCheck,
   shareNodes: faShareNodes,
+  circleInfo: faCircleInfo,
 } as const satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof icons;

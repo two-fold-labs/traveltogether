@@ -5,6 +5,7 @@ import { ROUTES } from '@/lib/routes';
 import CreateTripPage from '@/pages/CreateTripPage';
 import HomePage from '@/pages/HomePage';
 import JoinTripPage from '@/pages/JoinTripPage';
+import TripPage from '@/pages/TripPage';
 import TripsPage from '@/pages/TripsPage';
 
 const AppRoutes = () => {
@@ -15,6 +16,7 @@ const AppRoutes = () => {
           <Route index element={<HomePage />} />
           <Route path={ROUTES.CREATE_TRIP} element={<CreateTripPage />} />
           <Route path={ROUTES.TRIPS} element={<TripsPage />} />
+          <Route path={ROUTES.TRIP} element={<TripPage />} />
           <Route path={ROUTES.JOIN} element={<JoinTripPage />} />
         </Route>
 

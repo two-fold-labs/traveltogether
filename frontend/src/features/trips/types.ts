@@ -45,10 +45,11 @@ export type TripStatus =
   'created' | 'active' | 'completed' | 'cancelled' | 'expired';
 
 // Backend: PublicParticipant
-interface TripParticipant {
+export interface TripParticipant {
   id: string;
   tripId: string;
   userId: string;
+  userName: string;
   isOwner: boolean;
   joinedAt: string;
 }
