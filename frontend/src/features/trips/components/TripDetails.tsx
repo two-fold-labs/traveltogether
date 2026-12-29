@@ -4,7 +4,6 @@ import ErrorState from '@/components/ui/ErrorState';
 
 import { FINAL_TRIP_STATUSES } from '../constants';
 import { useTrip } from '../hooks/useTrip';
-import { isTripNotFoundError } from '../isTripNotFoundError';
 import TripBackLink from './TripBackLink';
 import TripDetailsHeader from './TripDetailsHeader';
 import TripDetailsSkeleton from './TripDetailsSkeleton';
@@ -20,18 +19,25 @@ interface TripDetailsProps {
 }
 
 const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
-  const { data: trip, error, isPending, isFetching, refetch } = useTrip(tripId);
+  const {
+    data: trip,
+    error,
+    isPending,
+    isFetching,
+    isFetchedAfterMount,
+    refetch,
+  } = useTrip(tripId);
 
-  const isNotFound = isTripNotFoundError(error);
+  // A "not found" cached before this page opened may be out of date, e.g. after
+  // joining, so wait for the first refetch instead of showing it
+  const isCheckingNotFound =
+    trip === null && isFetching && !isFetchedAfterMount;
 
-  // A cached "not found" may be out of date, e.g. after joining, so wait for
-  // the refetch instead of showing it
-  if (isPending || (isNotFound && isFetching)) {
+  if (isPending || isCheckingNotFound) {
     return <TripDetailsSkeleton />;
   }
 
-  // Checked before the cached trip: a refetch can find that it is gone
-  if (isNotFound) {
+  if (trip === null && !error) {
     return <TripNotFound />;
   }
 
