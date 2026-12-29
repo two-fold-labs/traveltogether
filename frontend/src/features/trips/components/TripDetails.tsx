@@ -4,6 +4,7 @@ import ErrorState from '@/components/ui/ErrorState';
 
 import { FINAL_TRIP_STATUSES } from '../constants';
 import { useTrip } from '../hooks/useTrip';
+import { isTripNotFoundError } from '../isTripNotFoundError';
 import TripBackLink from './TripBackLink';
 import TripDetailsHeader from './TripDetailsHeader';
 import TripDetailsSkeleton from './TripDetailsSkeleton';
@@ -13,9 +14,6 @@ import TripNotFound from './TripNotFound';
 import TripParticipants from './TripParticipants';
 import TripReadOnlyBanner from './TripReadOnlyBanner';
 
-// 404: no such trip, or the user isn't on it. 422: not a valid trip code.
-const NOT_FOUND_STATUSES: readonly number[] = [404, 422];
-
 interface TripDetailsProps {
   currentUserId: string;
   tripId: string;
@@ -24,7 +22,7 @@ interface TripDetailsProps {
 const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
   const { data: trip, error, isPending, isFetching, refetch } = useTrip(tripId);
 
-  const isNotFound = !!error && NOT_FOUND_STATUSES.includes(error.status);
+  const isNotFound = isTripNotFoundError(error);
 
   // A cached "not found" may be out of date, e.g. after joining, so wait for
   // the refetch instead of showing it

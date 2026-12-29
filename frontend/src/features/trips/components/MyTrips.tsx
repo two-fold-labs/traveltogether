@@ -1,5 +1,4 @@
 import Stack from '@mui/material/Stack';
-import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import ErrorState from '@/components/ui/ErrorState';
@@ -12,7 +11,9 @@ import {
 } from '../constants';
 import { useTrips } from '../hooks/useTrips';
 import {
+  parseTripRole,
   parseTripTimeTab,
+  TRIP_ROLE_PARAM,
   TRIP_TAB_PARAM,
   type TripTimeTab,
 } from '../myTripsFilters';
@@ -40,18 +41,18 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = parseTripTimeTab(searchParams.get(TRIP_TAB_PARAM));
-  const [role, setRole] = useState<TripListRole>(TRIP_LIST_ROLE.ALL);
+  const role = parseTripRole(searchParams.get(TRIP_ROLE_PARAM));
 
   const { data, isLoadingError, isFetching, isPending, refetch } = useTrips(
     tab,
     role,
   );
 
-  // replace: switching tabs shouldn't add browser history entries
-  const handleTabChange = (next: TripTimeTab) => {
+  // replace: switching filters shouldn't add browser history entries
+  const setFilter = (param: string, value: string) => {
     setSearchParams(
       (params) => {
-        params.set(TRIP_TAB_PARAM, next);
+        params.set(param, value);
 
         return params;
       },
@@ -62,7 +63,7 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   const trips = data?.trips ?? [];
 
   const openTrip = (tripId: string) => {
-    const state: TripPageState = { from: tab };
+    const state: TripPageState = { from: tab, role };
 
     void navigate(tripPath(tripId), { state });
   };
@@ -73,8 +74,14 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
       <MyTripsHeader />
 
       <Stack spacing={3}>
-        <TripTimeTabs value={tab} onChange={handleTabChange} />
-        <TripRoleChips value={role} onChange={setRole} />
+        <TripTimeTabs
+          value={tab}
+          onChange={(next) => setFilter(TRIP_TAB_PARAM, next)}
+        />
+        <TripRoleChips
+          value={role}
+          onChange={(next) => setFilter(TRIP_ROLE_PARAM, next)}
+        />
       </Stack>
 
       {/* The error replaces only the list, so the tabs and role chips stay

@@ -1,40 +1,55 @@
 import { ROUTES } from '@/lib/routes';
 
-import { TRIP_LIST_VIEW } from './constants';
-import { TRIP_TAB_PARAM, type TripTimeTab } from './myTripsFilters';
+import { type TripListRole } from './constants';
+import {
+  parseTripRole,
+  parseTripTimeTab,
+  TRIP_ROLE_PARAM,
+  TRIP_TAB_PARAM,
+  type TripTimeTab,
+} from './myTripsFilters';
 
-// Where the user opened the trip page from: Home, or a tab of My Trips
-type TripPageOrigin = 'home' | TripTimeTab;
+const HOME_ORIGIN = 'home';
 
-// Router state for links to the trip page. Kept out of the URL so a shared
+// Router state for links to the trip page: whether it was opened from Home, or
+// from My Trips with a tab and role filter. Kept out of the URL so a shared
 // link doesn't carry the sender's origin.
-interface TripPageState {
-  from: TripPageOrigin;
-}
+type TripPageState =
+  { from: typeof HOME_ORIGIN } | { from: TripTimeTab; role: TripListRole };
 
-const myTripsTabPath = (tab: TripTimeTab) =>
-  `${ROUTES.TRIPS}?${TRIP_TAB_PARAM}=${tab}`;
-
-const BACK_LINKS: Record<TripPageOrigin, { label: string; to: string }> = {
-  home: { label: 'Home', to: ROUTES.HOME },
-  upcoming: {
-    label: 'My Trips',
-    to: myTripsTabPath(TRIP_LIST_VIEW.UPCOMING),
-  },
-  past: { label: 'My Trips', to: myTripsTabPath(TRIP_LIST_VIEW.PAST) },
-};
+const HOME_BACK_LINK = { label: 'Home', to: ROUTES.HOME };
 
 // Used when the page was opened directly, e.g. from a shared link
 const DEFAULT_BACK_LINK = { label: 'My Trips', to: ROUTES.TRIPS };
 
-const isTripPageState = (state: unknown): state is TripPageState =>
-  typeof state === 'object' &&
-  state !== null &&
-  'from' in state &&
-  typeof state.from === 'string' &&
-  Object.hasOwn(BACK_LINKS, state.from);
+const getStringField = (state: object, key: string) => {
+  const value: unknown = Reflect.get(state, key);
 
-const getTripBackLink = (state: unknown) =>
-  isTripPageState(state) ? BACK_LINKS[state.from] : DEFAULT_BACK_LINK;
+  return typeof value === 'string' ? value : null;
+};
+
+// Router state survives reloads and app updates, so it is read as unknown
+const getTripBackLink = (state: unknown) => {
+  if (typeof state !== 'object' || state === null) {
+    return DEFAULT_BACK_LINK;
+  }
+
+  const from = getStringField(state, 'from');
+
+  if (from === null) {
+    return DEFAULT_BACK_LINK;
+  }
+
+  if (from === HOME_ORIGIN) {
+    return HOME_BACK_LINK;
+  }
+
+  const params = new URLSearchParams({
+    [TRIP_TAB_PARAM]: parseTripTimeTab(from),
+    [TRIP_ROLE_PARAM]: parseTripRole(getStringField(state, 'role')),
+  });
+
+  return { label: 'My Trips', to: `${ROUTES.TRIPS}?${params.toString()}` };
+};
 
 export { getTripBackLink, type TripPageState };

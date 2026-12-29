@@ -228,13 +228,17 @@ const findTripParticipantByTripRowIdAndUserId = async (
   return result.rows[0];
 };
 
+// Both participant lookups below share the columns and join, so they always
+// return the same shape
+const SELECT_PARTICIPANTS_WITH_NAME = `SELECT
+                  tp.id, tp.trip_row_id, tp.user_id, tp.is_owner, tp.joined_at, tp.source_location_id, u.name
+                  FROM trip_participants tp INNER JOIN users u ON tp.user_id = u.id`;
+
 const findTripParticipantsByTripRowId = async (
   tripRowId: string,
 ): Promise<TripParticipantWithNameRow[]> => {
   const db = getDb();
-  const text = `SELECT
-                  tp.id, tp.trip_row_id, tp.user_id, tp.is_owner, tp.joined_at, tp.source_location_id, u.name
-                  FROM trip_participants tp INNER JOIN users u ON tp.user_id = u.id
+  const text = `${SELECT_PARTICIPANTS_WITH_NAME}
                   WHERE tp.trip_row_id = $1
                   ORDER BY tp.joined_at, tp.id ASC`;
   const values = [tripRowId];
@@ -247,9 +251,7 @@ const findTripParticipantsByTripRowIds = async (
   tripRowIds: string[],
 ): Promise<TripParticipantWithNameRow[]> => {
   const db = getDb();
-  const text = `SELECT
-                  tp.id, tp.trip_row_id, tp.user_id, tp.is_owner, tp.joined_at, tp.source_location_id, u.name
-                  FROM trip_participants tp INNER JOIN users u ON tp.user_id = u.id
+  const text = `${SELECT_PARTICIPANTS_WITH_NAME}
                   WHERE tp.trip_row_id = ANY($1::uuid[])
                   ORDER BY tp.joined_at, tp.id ASC`;
   const values = [tripRowIds];
