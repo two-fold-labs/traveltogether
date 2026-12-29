@@ -34,7 +34,6 @@ interface InsertTripParticipantInput {
   tripRowId: string;
   userId: string;
   isOwner: boolean;
-  sourceLocationId: string;
 }
 
 const insertLocation = async ({
@@ -88,15 +87,14 @@ const insertTripParticipant = async ({
   tripRowId,
   userId,
   isOwner,
-  sourceLocationId,
 }: InsertTripParticipantInput) => {
   const db = getDb();
   const text = `INSERT INTO trip_participants (
-                  trip_row_id, user_id, is_owner, source_location_id)
-                VALUES ($1, $2, $3, $4)
+                  trip_row_id, user_id, is_owner)
+                VALUES ($1, $2, $3)
                 ON CONFLICT (trip_row_id, user_id) DO NOTHING
                 RETURNING id, trip_row_id, user_id, is_owner, joined_at, source_location_id`;
-  const values = [tripRowId, userId, isOwner, sourceLocationId];
+  const values = [tripRowId, userId, isOwner];
 
   const result = await db.query<TripParticipantRow>(text, values);
 

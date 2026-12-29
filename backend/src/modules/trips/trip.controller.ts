@@ -6,7 +6,6 @@ import {
   createTripSchema,
   getTripSchema,
   getTripsSchema,
-  joinTripSchema,
 } from './trip.schema.js';
 import * as tripService from './trip.service.js';
 
@@ -72,9 +71,8 @@ const joinTrip: RequestHandler = async (req, res, next) => {
   try {
     const userId = getUserId(res);
     const { tripId } = getTripSchema.parse(req.params);
-    const { sourceLocation } = joinTripSchema.parse(req.body);
 
-    const result = await tripService.joinTrip(userId, tripId, sourceLocation);
+    const result = await tripService.joinTrip(userId, tripId);
 
     res.status(result.created ? 201 : 200).json({
       trip: result.trip,

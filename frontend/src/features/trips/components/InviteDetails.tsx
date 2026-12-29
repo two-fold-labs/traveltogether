@@ -2,16 +2,13 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import FormField from '@/components/ui/FormField';
 import { formatDateTime } from '@/lib/formatDate';
 import { ROUTES } from '@/lib/routes';
 
 import { useJoinTrip } from '../hooks/useJoinTrip';
-import { type PlaceSuggestion, type TripInvite } from '../types';
-import DestinationField from './DestinationField';
+import { type TripInvite } from '../types';
 import InviteEnded from './InviteEnded';
 import InviteUnavailable from './InviteUnavailable';
 
@@ -22,28 +19,13 @@ interface InviteDetailsProps {
 const InviteDetails = ({ trip }: InviteDetailsProps) => {
   const navigate = useNavigate();
   const mutation = useJoinTrip();
-  const [startingPoint, setStartingPoint] = useState<PlaceSuggestion | null>(
-    null,
-  );
-  const [startingPointError, setStartingPointError] = useState<
-    string | undefined
-  >();
 
   const handleJoin = () => {
-    if (!startingPoint) {
-      setStartingPointError('Select a starting point');
-
-      return;
-    }
-
-    mutation.mutate(
-      { tripId: trip.tripId, placeId: startingPoint.id },
-      {
-        onSuccess: () => {
-          void navigate(ROUTES.HOME, { replace: true });
-        },
+    mutation.mutate(trip.tripId, {
+      onSuccess: () => {
+        void navigate(ROUTES.HOME, { replace: true });
       },
-    );
+    });
   };
 
   if (mutation.error?.status === 409) {
@@ -95,25 +77,6 @@ const InviteDetails = ({ trip }: InviteDetailsProps) => {
       </Stack>
 
       <Stack spacing={2}>
-        <FormField
-          label="Your starting point"
-          htmlFor="starting-point"
-          required
-        >
-          <DestinationField
-            id="starting-point"
-            value={startingPoint}
-            originLat={String(trip.destination.lat)}
-            originLng={String(trip.destination.lng)}
-            selectedIcon="locationDot"
-            onChange={(next) => {
-              setStartingPoint(next);
-              setStartingPointError(undefined);
-              mutation.reset();
-            }}
-            error={startingPointError}
-          />
-        </FormField>
         {mutation.isError ? (
           <Alert severity="error">{mutation.error.message}</Alert>
         ) : null}

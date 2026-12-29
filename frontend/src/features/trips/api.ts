@@ -4,11 +4,9 @@ import { type TripListRole, type TripListView } from './constants';
 import {
   type CreateTripRequest,
   type GetTripsResponse,
-  type JoinTripRequest,
   type JoinTripResponse,
   type PlaceSearchResponse,
   type Trip,
-  type TripDestination,
   type TripInviteResponse,
 } from './types';
 
@@ -76,31 +74,12 @@ const getTripInvite = async (tripId: string, signal?: AbortSignal) => {
   });
 };
 
-// GET /places/:placeId returns PublicLocation (TripDestination), not Google PlaceDetails
-const getPlaceDetails = async (placeId: string, signal?: AbortSignal) => {
-  const path = `/places/${encodeURIComponent(placeId)}`;
-
-  return request<TripDestination>(path, {
-    method: 'GET',
-    signal,
-  });
-};
-
-const joinTrip = async (tripId: string, requestBody: JoinTripRequest) => {
+const joinTrip = async (tripId: string) => {
   const path = `/trips/${encodeURIComponent(tripId)}/participants`;
 
   return request<JoinTripResponse>(path, {
     method: 'POST',
-    body: requestBody,
   });
 };
 
-export {
-  searchPlaces,
-  createTrip,
-  getTrips,
-  getTrip,
-  getTripInvite,
-  getPlaceDetails,
-  joinTrip,
-};
+export { searchPlaces, createTrip, getTrips, getTrip, getTripInvite, joinTrip };
