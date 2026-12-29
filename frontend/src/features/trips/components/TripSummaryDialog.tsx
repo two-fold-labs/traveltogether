@@ -49,7 +49,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
               aria-label="Close"
               onClick={onDone}
               size="small"
-              className="text-primary-foreground"
+              className="bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
             >
               <Icon name="xmark" />
             </IconButton>
