@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
 
 import { type Trip } from '../types';
+import TripParticipantStack from './TripParticipantStack';
 
 interface LiveTripCardProps {
   trip: Trip;
@@ -59,6 +60,9 @@ const LiveTripCard = ({ trip, onOpen }: LiveTripCardProps) => {
           </Typography>
         )}
       </Stack>
+
+      {/* TODO(TT-66): show who is on the way or arrived */}
+      <TripParticipantStack participants={trip.participants} />
 
       <Button
         variant="contained"

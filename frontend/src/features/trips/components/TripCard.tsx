@@ -10,6 +10,7 @@ import { isTripOwner } from '../isTripOwner';
 import { getTripStatusText } from '../tripStatusText';
 import type { Trip } from '../types';
 import TripBadge from './TripBadge';
+import TripParticipantStack from './TripParticipantStack';
 import TripRoleBadge from './TripRoleBadge';
 import TripRouteStats from './TripRouteStats';
 
@@ -60,6 +61,8 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
           {formatDateTime(trip.arriveBy)}
         </Typography>
       </Stack>
+
+      <TripParticipantStack participants={trip.participants} />
 
       <TripRouteStats />
 
