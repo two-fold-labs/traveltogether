@@ -11,11 +11,11 @@ import { clampText } from '#utils/clamp-text.js';
 
 import { CURRENT_LOCATION_NAME } from './place.constants.js';
 
-// Google's labels have no length limit, but the client posts these locations
-// back as a trip's source location, and `joinTripSchema` caps them at
-// LOCATION_NAME_MAX_LENGTH (the `locations.name` column size) and
-// LOCATION_ADDRESS_MAX_LENGTH (a schema-only limit; `address` is TEXT). Clamp
-// so a successful lookup can never be rejected on join.
+// Google's labels have no length limit. Clamp them to the same limits as saved
+// locations, so a place reads the same here as it does on a trip.
+//
+// No client calls GET /places/:placeId or GET /places/reverse yet. They are kept
+// for Start Journey (TT-29), where a participant picks a starting point.
 
 const getSearchPlaceSuggestions = (
   searchText: string,
