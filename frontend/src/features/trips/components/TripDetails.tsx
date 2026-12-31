@@ -2,8 +2,8 @@ import Stack from '@mui/material/Stack';
 
 import ErrorState from '@/components/ui/ErrorState';
 
-import { FINAL_TRIP_STATUSES } from '../constants';
 import { useTrip } from '../hooks/useTrip';
+import { isFinalTripStatus } from '../isFinalTripStatus';
 import TripBackLink from './TripBackLink';
 import TripDetailsHeader from './TripDetailsHeader';
 import TripDetailsSkeleton from './TripDetailsSkeleton';
@@ -61,9 +61,7 @@ const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
       <TripDetailsHeader currentUserId={currentUserId} trip={trip} />
       <TripReadOnlyBanner status={trip.status} />
       <TripInfo trip={trip} />
-      {!FINAL_TRIP_STATUSES.includes(trip.status) && (
-        <TripInviteSection trip={trip} />
-      )}
+      {!isFinalTripStatus(trip.status) && <TripInviteSection trip={trip} />}
       <TripParticipants
         currentUserId={currentUserId}
         participants={trip.participants}

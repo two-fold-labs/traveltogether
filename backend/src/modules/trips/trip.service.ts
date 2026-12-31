@@ -89,6 +89,10 @@ const createTrip = async (
         const participants =
           await tripRepository.findTripParticipantsByTripRowId(trip.id);
 
+        if (participants.length === 0) {
+          throw new Error(`Trip ${trip.trip_id} has no participants`);
+        }
+
         return { trip, location, participants };
       }
     }

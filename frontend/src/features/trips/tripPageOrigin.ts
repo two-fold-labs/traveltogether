@@ -52,4 +52,4 @@ const getTripBackLink = (state: unknown) => {
   return { label: 'My Trips', to: `${ROUTES.TRIPS}?${params.toString()}` };
 };
 
-export { getTripBackLink, type TripPageState };
+export { getTripBackLink, HOME_ORIGIN, type TripPageState };

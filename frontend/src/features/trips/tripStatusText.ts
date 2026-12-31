@@ -1,6 +1,6 @@
 import { formatRelativeTime, isFutureDate } from '@/lib/formatDate';
 
-import { FINAL_TRIP_STATUSES } from './constants';
+import { isFinalTripStatus } from './isFinalTripStatus';
 import { type Trip, type TripStatus } from './types';
 
 const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
@@ -20,7 +20,7 @@ const getTripStatusText = ({
   arriveBy,
 }: Pick<Trip, 'status' | 'arriveBy'>): string => {
   const label = TRIP_STATUS_LABEL[status];
-  const isPast = FINAL_TRIP_STATUSES.includes(status);
+  const isPast = isFinalTripStatus(status);
 
   if (isPast === isFutureDate(arriveBy)) {
     return label;

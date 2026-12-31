@@ -1,3 +1,4 @@
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -15,25 +16,27 @@ const TripSectionHeading = ({
   title,
   count,
 }: TripSectionHeadingProps) => (
-  <Typography
+  <Stack
     id={id}
-    variant="overline"
     component="h2"
-    color="text.secondary"
-    className="flex items-center gap-1.5"
+    direction="row"
+    spacing={1.5}
+    className="items-center"
   >
-    <Icon name={icon} className="text-brand-500" />
-    {title}
+    <Icon name={icon} className="text-xs text-brand-500" />
+    <Typography variant="overline" component="span" color="text.secondary">
+      {title}
+    </Typography>
     {count !== undefined && (
       <Typography
         variant="badge"
         component="span"
-        className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-foreground"
+        className="h-5 min-w-5 rounded-full bg-muted px-1.5 text-center leading-5 text-foreground"
       >
         {count}
       </Typography>
     )}
-  </Typography>
+  </Stack>
 );
 
 export default TripSectionHeading;
