@@ -6,7 +6,7 @@ import { tripPath } from '@/lib/routes';
 
 import { TRIP_LIST_VIEW } from '../constants';
 import { useTrips } from '../hooks/useTrips';
-import { type TripPageState } from '../tripPageOrigin';
+import { HOME_ORIGIN, type TripPageState } from '../tripPageOrigin';
 import LiveTrips from './LiveTrips';
 import UpcomingTrips from './UpcomingTrips';
 
@@ -40,7 +40,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
   const upcomingTrips = upcoming.data?.trips ?? [];
 
   const openTrip = (tripId: string) => {
-    const state: TripPageState = { from: 'home' };
+    const state: TripPageState = { from: HOME_ORIGIN };
 
     void navigate(tripPath(tripId), { state });
   };

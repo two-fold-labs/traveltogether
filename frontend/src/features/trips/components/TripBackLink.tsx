@@ -17,7 +17,7 @@ const TripBackLink = () => {
       startIcon={<Icon name="arrowLeft" />}
       component={Link}
       to={to}
-      className="-ml-3 h-10 self-start"
+      className="-ml-3 h-10 w-fit"
     >
       {label}
     </Button>
