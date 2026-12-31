@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 
 import { type Trip } from '../types';
@@ -18,9 +17,9 @@ const TripInviteSection = ({ trip }: TripInviteSectionProps) => (
       icon="shareNodes"
       title="Invite friends"
     />
-    <Box className="rounded-2xl border border-border bg-background p-4">
+    <Stack className="rounded-2xl border border-border bg-background p-4">
       <TripInviteShare trip={trip} />
-    </Box>
+    </Stack>
   </Stack>
 );
 
