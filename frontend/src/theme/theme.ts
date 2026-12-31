@@ -17,7 +17,6 @@ import {
 const onBrandStyle = (contrastText: string) => ({
   backgroundColor: `color-mix(in srgb, ${contrastText} 15%, transparent)`,
   color: contrastText,
-  '& .MuiButton-startIcon': { color: 'inherit' },
   '&:hover': {
     backgroundColor: `color-mix(in srgb, ${contrastText} 25%, transparent)`,
   },
@@ -187,8 +186,10 @@ let theme = createTheme({
         },
         {
           props: { variant: 'onBrand' },
-          style: ({ theme }) =>
-            onBrandStyle(theme.vars.palette.primary.contrastText),
+          style: ({ theme }) => ({
+            ...onBrandStyle(theme.vars.palette.primary.contrastText),
+            '& .MuiButton-startIcon': { color: 'inherit' },
+          }),
         },
       ],
     },

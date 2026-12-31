@@ -34,7 +34,7 @@ declare module '@mui/material/Button' {
 
 declare module '@mui/material/IconButton' {
   interface IconButtonPropsColorOverrides {
-    onBrand: true;
+    onBrand: true; // styled by a variant in theme.ts, not a palette color
   }
 }
 
