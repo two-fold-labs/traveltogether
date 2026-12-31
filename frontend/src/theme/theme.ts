@@ -13,6 +13,16 @@ import {
   slate,
 } from './tokens';
 
+// see-through white fill for controls on a brand gradient (hero, Trip saved)
+const onBrandStyle = (contrastText: string) => ({
+  backgroundColor: `color-mix(in srgb, ${contrastText} 15%, transparent)`,
+  color: contrastText,
+  '& .MuiButton-startIcon': { color: 'inherit' },
+  '&:hover': {
+    backgroundColor: `color-mix(in srgb, ${contrastText} 25%, transparent)`,
+  },
+});
+
 let theme = createTheme({
   // makes MUI emit --mui-* variables and toggle the `.dark` class on <html>
   cssVariables: { colorSchemeSelector: 'class' },
@@ -175,6 +185,11 @@ let theme = createTheme({
             '&:hover': { backgroundColor: theme.vars.palette.action.hover },
           }),
         },
+        {
+          props: { variant: 'onBrand' },
+          style: ({ theme }) =>
+            onBrandStyle(theme.vars.palette.primary.contrastText),
+        },
       ],
     },
 
@@ -189,6 +204,13 @@ let theme = createTheme({
           '&:hover': { backgroundColor: theme.vars.palette.action.hover },
         }),
       },
+      variants: [
+        {
+          props: { color: 'onBrand' },
+          style: ({ theme }) =>
+            onBrandStyle(theme.vars.palette.primary.contrastText),
+        },
+      ],
     },
 
     MuiAppBar: {
