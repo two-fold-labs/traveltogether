@@ -9,12 +9,6 @@ const useJoinTrip = () => {
   const mutation = useMutation({
     mutationFn: joinTrip,
     onSuccess: async (_data, tripId) => {
-      // Drop the cached invite so a later visit fetches it fresh and shows
-      // "already joined", not a stale join form. Removing (unlike
-      // invalidating) doesn't notify this page's observer, so nothing
-      // flashes before the call site opens the trip
-      queryClient.removeQueries({ queryKey: tripKeys.invite(tripId) });
-
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: tripKeys.list(),
@@ -26,6 +20,12 @@ const useJoinTrip = () => {
           refetchType: 'all',
         }),
       ]);
+
+      // Drop the cached invite so a later visit fetches it fresh and shows
+      // "already joined", not a stale join form. Done last, just before the
+      // call site opens the trip: if the invite page re-rendered without this
+      // data, it would show its loading state
+      queryClient.removeQueries({ queryKey: tripKeys.invite(tripId) });
     },
   });
 
