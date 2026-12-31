@@ -29,7 +29,7 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
     <Stack
       component="article"
       spacing={3}
-      className="relative rounded-3xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-brand-500"
+      className="rounded-3xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-brand-500"
     >
       <Stack spacing={1}>
         <Stack direction="row" useFlexGap className="flex-wrap gap-1.5">
@@ -67,14 +67,11 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
       <TripRouteStats />
 
       <Stack direction="row" spacing={2}>
-        {/* The ::after covers the card, so clicking anywhere on it opens the trip.
-            The theme's press scale would shrink it to the button mid-click */}
         <Button
           variant="subtle"
-          disableRipple
           startIcon={<Icon name="eye" />}
           onClick={() => onView(trip.tripId)}
-          className="static h-10 flex-1 border border-border bg-background after:absolute after:inset-0 after:rounded-3xl hover:bg-accent active:transform-none"
+          className="h-10 flex-1 border border-border bg-background hover:bg-accent"
         >
           View
         </Button>
@@ -85,7 +82,7 @@ const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
             color="primary"
             startIcon={<Icon name="penToSquare" />}
             onClick={() => onEdit(trip.tripId)}
-            className="relative z-10 h-10 flex-1"
+            className="h-10 flex-1"
           >
             Edit Trip
           </Button>
