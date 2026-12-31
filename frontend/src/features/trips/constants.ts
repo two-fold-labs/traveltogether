@@ -6,11 +6,13 @@ const TRIP_NAME_MAX_LENGTH = 100;
 
 // Final statuses: the trip can no longer be joined. Mirrors FINAL_TRIP_STATUSES
 // in backend/src/modules/trips/trip.constants.ts; keep both in sync.
-const FINAL_TRIP_STATUSES: readonly TripStatus[] = [
+const FINAL_TRIP_STATUSES = [
   'completed',
   'cancelled',
   'expired',
-];
+] as const satisfies readonly TripStatus[];
+
+export type FinalTripStatus = (typeof FINAL_TRIP_STATUSES)[number];
 
 // GET /trips query values. Mirror TRIP_LIST_VIEW and TRIP_LIST_ROLE in
 // backend/src/modules/trips/trip.constants.ts; keep both in sync.

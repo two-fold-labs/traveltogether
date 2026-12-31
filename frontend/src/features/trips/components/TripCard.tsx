@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
 
-import { FINAL_TRIP_STATUSES } from '../constants';
+import { isFinalTripStatus } from '../isFinalTripStatus';
 import { isTripOwner } from '../isTripOwner';
 import { getTripStatusText } from '../tripStatusText';
 import { type Trip } from '../types';
@@ -23,7 +23,7 @@ interface TripCardProps {
 
 const TripCard = ({ currentUserId, trip, onView, onEdit }: TripCardProps) => {
   const isOwner = isTripOwner(currentUserId, trip);
-  const isPast = FINAL_TRIP_STATUSES.includes(trip.status);
+  const isPast = isFinalTripStatus(trip.status);
 
   return (
     <Stack
