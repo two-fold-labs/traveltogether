@@ -49,7 +49,10 @@ const MyTrips = ({ currentUserId }: MyTripsProps) => {
   );
 
   // replace: switching filters shouldn't add browser history entries
-  const setFilter = (param: string, value: string) => {
+  const setFilter = (
+    param: typeof TRIP_TAB_PARAM | typeof TRIP_ROLE_PARAM,
+    value: string,
+  ) => {
     setSearchParams(
       (params) => {
         params.set(param, value);
