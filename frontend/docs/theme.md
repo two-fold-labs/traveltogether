@@ -4,13 +4,13 @@ Read this when changing colors, typography, theme overrides, or `index.css`, or 
 
 ## Files
 
-| File                        | Purpose                                                                                                                                                                    |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/theme/tokens.ts`       | Raw design values: color scales (`slate`, `brand`, `emerald`, `rose`, `amber`), `fontSize`, `fontWeight`, `fontFamily`, `breakpoints`. **Only place raw hex values live.** |
-| `src/theme/theme.ts`        | `createTheme`: color schemes (light/dark), typography, spacing, shape, breakpoints, component overrides and variants.                                                      |
-| `src/theme/augmentation.ts` | TypeScript module augmentation for custom palette keys (`brand`, `background.muted`) and custom variants (`Button` `subtle`).                                              |
-| `src/index.css`             | Tailwind entry. Declares layer order, the dark variant, and the **bridge** from MUI CSS variables to Tailwind color names.                                                 |
-| `src/main.tsx`              | Providers: `StyledEngineProvider enableCssLayer` → `ThemeProvider`.                                                                                                        |
+| File                        | Purpose                                                                                                                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/theme/tokens.ts`       | Raw design values: color scales (`slate`, `brand`, `emerald`, `rose`, `amber`), `fontSize`, `fontWeight`, `fontFamily`, `breakpoints`. **Only place raw hex values live.**              |
+| `src/theme/theme.ts`        | `createTheme`: color schemes (light/dark), typography, spacing, shape, breakpoints, component overrides and variants.                                                                   |
+| `src/theme/augmentation.ts` | TypeScript module augmentation for custom palette keys (`brand`, `background.muted`) and custom prop values (`Button` `variant`: `subtle`, `onBrand`; `IconButton` `color`: `onBrand`). |
+| `src/index.css`             | Tailwind entry. Declares layer order, the dark variant, and the **bridge** from MUI CSS variables to Tailwind color names.                                                              |
+| `src/main.tsx`              | Providers: `StyledEngineProvider enableCssLayer` → `ThemeProvider`.                                                                                                                     |
 
 ## How MUI and Tailwind fit together
 

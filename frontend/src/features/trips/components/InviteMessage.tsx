@@ -9,9 +9,11 @@ import { ROUTES } from '@/lib/routes';
 interface InviteMessageProps {
   title: string;
   children: ReactNode;
+  // Main button; "Back home" becomes the secondary one
+  action?: ReactNode;
 }
 
-const InviteMessage = ({ title, children }: InviteMessageProps) => (
+const InviteMessage = ({ title, children, action }: InviteMessageProps) => (
   <Stack spacing={8} className="p-5">
     <Stack spacing={2}>
       <Typography variant="overline" color="text.secondary">
@@ -22,15 +24,18 @@ const InviteMessage = ({ title, children }: InviteMessageProps) => (
       </Typography>
       <Typography color="text.secondary">{children}</Typography>
     </Stack>
-    <Button
-      variant="contained"
-      fullWidth
-      className="h-12 rounded-2xl"
-      component={Link}
-      to={ROUTES.HOME}
-    >
-      Back home
-    </Button>
+    <Stack spacing={2}>
+      {action}
+      <Button
+        variant={action ? 'subtle' : 'contained'}
+        fullWidth
+        size="large"
+        component={Link}
+        to={ROUTES.HOME}
+      >
+        Back home
+      </Button>
+    </Stack>
   </Stack>
 );
 

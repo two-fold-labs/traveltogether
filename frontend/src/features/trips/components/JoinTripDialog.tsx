@@ -104,18 +104,13 @@ const JoinTripDialog = ({ open, onClose }: JoinTripDialogProps) => {
         />
 
         <Stack direction="row" spacing={2}>
-          <Button
-            variant="subtle"
-            fullWidth
-            className="h-12 rounded-2xl"
-            onClick={handleClose}
-          >
+          <Button variant="subtle" fullWidth size="large" onClick={handleClose}>
             Cancel
           </Button>
           <Button
             variant="contained"
             fullWidth
-            className="h-12 rounded-2xl"
+            size="large"
             onClick={handleContinue}
           >
             Continue

@@ -234,7 +234,7 @@ const CreateTripForm = ({
           startIcon={<Icon name="paperPlane" />}
           disabled={isSubmitting}
           fullWidth
-          className="h-12 rounded-2xl"
+          size="large"
         >
           {isSubmitting ? 'Creating Trip...' : 'Save & Create Trip'}
         </Button>

@@ -42,11 +42,10 @@ const TripHero = ({ onJoinTrip }: TripHeroProps) => (
           Plan New Trip
         </Button>
         <Button
-          variant="subtle"
+          variant="onBrand"
           startIcon={<Icon name="rightToBracket" />}
           onClick={onJoinTrip}
-          className="h-11 rounded-2xl bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
-          sx={{ '& .MuiButton-startIcon': { color: 'inherit' } }}
+          className="h-11 rounded-2xl"
         >
           Join
         </Button>

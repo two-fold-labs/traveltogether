@@ -38,7 +38,7 @@ const TripDetails = ({ currentUserId, tripId }: TripDetailsProps) => {
   }
 
   if (trip === null && !error) {
-    return <TripNotFound />;
+    return <TripNotFound tripId={tripId} />;
   }
 
   if (!trip) {

@@ -49,7 +49,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
               aria-label="Close"
               onClick={onDone}
               size="small"
-              className="text-primary-foreground"
+              color="onBrand"
             >
               <Icon name="xmark" />
             </IconButton>
@@ -71,12 +71,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
           <Typography>{trip.destination.name}</Typography>
 
           <TripInviteShare trip={trip}>
-            <Button
-              variant="contained"
-              fullWidth
-              className="h-12 rounded-2xl"
-              onClick={onDone}
-            >
+            <Button variant="contained" fullWidth size="large" onClick={onDone}>
               Done
             </Button>
           </TripInviteShare>

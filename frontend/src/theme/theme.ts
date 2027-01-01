@@ -13,6 +13,15 @@ import {
   slate,
 } from './tokens';
 
+// see-through white fill for controls on a brand gradient (hero, Trip saved)
+const onBrandStyle = (contrastText: string) => ({
+  backgroundColor: `color-mix(in srgb, ${contrastText} 15%, transparent)`,
+  color: contrastText,
+  '&:hover': {
+    backgroundColor: `color-mix(in srgb, ${contrastText} 25%, transparent)`,
+  },
+});
+
 let theme = createTheme({
   // makes MUI emit --mui-* variables and toggle the `.dark` class on <html>
   cssVariables: { colorSchemeSelector: 'class' },
@@ -143,6 +152,17 @@ let theme = createTheme({
         },
       },
       variants: [
+        // tall buttons, primary or secondary (Join trip, Cancel, Share link)
+        {
+          props: { size: 'large' },
+          style: ({ theme }) => ({
+            height: theme.spacing(12), // 48px
+            borderRadius: theme.spacing(4), // rounded-2xl
+            // MUI's large size would enlarge it; its padding is already
+            // overridden by root above
+            fontSize: fontSize.xs,
+          }),
+        },
         // contained + primary = brand gradient (every Create-style button gets it)
         {
           props: { variant: 'contained', color: 'primary' },
@@ -164,6 +184,13 @@ let theme = createTheme({
             '&:hover': { backgroundColor: theme.vars.palette.action.hover },
           }),
         },
+        {
+          props: { variant: 'onBrand' },
+          style: ({ theme }) => ({
+            ...onBrandStyle(theme.vars.palette.primary.contrastText),
+            '& .MuiButton-startIcon': { color: 'inherit' },
+          }),
+        },
       ],
     },
 
@@ -178,6 +205,13 @@ let theme = createTheme({
           '&:hover': { backgroundColor: theme.vars.palette.action.hover },
         }),
       },
+      variants: [
+        {
+          props: { color: 'onBrand' },
+          style: ({ theme }) =>
+            onBrandStyle(theme.vars.palette.primary.contrastText),
+        },
+      ],
     },
 
     MuiAppBar: {
