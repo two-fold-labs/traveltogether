@@ -282,4 +282,44 @@ const joinTrip = async (
   return toJoinTripResult(tripWithDestination, participant !== undefined);
 };
 
-export { createTrip, getTrip, getTripInvite, getTrips, joinTrip };
+const getActiveTripForParticipant = async (
+  userId: string,
+  tripId: string,
+): Promise<TripRow> => {
+  const tripWithDestination =
+    await tripRepository.findTripWithDestinationByTripId(
+      tripId,
+      env.overdueGraceHours,
+    );
+
+  if (!tripWithDestination) {
+    throw new NotFoundError('Trip not found.');
+  }
+
+  const tripParticipant =
+    await tripRepository.findTripParticipantByTripRowIdAndUserId(
+      tripWithDestination.trip.id,
+      userId,
+    );
+
+  if (!tripParticipant) {
+    throw new NotFoundError('Trip not found.');
+  }
+
+  const isActiveTrip = tripWithDestination.trip.status === TRIP_STATUS.ACTIVE;
+
+  if (!isActiveTrip) {
+    throw new ConflictError('Trip is not active.');
+  }
+
+  return tripWithDestination.trip;
+};
+
+export {
+  createTrip,
+  getTrip,
+  getTripInvite,
+  getTrips,
+  joinTrip,
+  getActiveTripForParticipant,
+};

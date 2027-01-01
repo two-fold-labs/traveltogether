@@ -20,6 +20,7 @@ src/
     ├── <entity>.controller.ts
     ├── <entity>.service.ts
     ├── <entity>.repository.ts
+    ├── <entity>.store.ts       # in-memory data; only for short-lived data, see Layers
     ├── <entity>.mapper.ts      # row → public; only when several service functions share it
     ├── <entity>.schema.ts      # zod: inputs (body, cookies, query, params, JWT payload)
     ├── <entity>.types.ts       # row type + public type
@@ -36,12 +37,15 @@ Legacy, don't add to these: the module-specific files in `src/types/` (`location
 
 Ask: "what would change if Express or Postgres were swapped out?" That code belongs in the layer that owns it.
 
-| Layer      | Owns                                                                                                     | Never contains          |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ----------------------- |
-| routes     | method + path → controller, middleware                                                                   | logic                   |
-| controller | `req` parsing (zod), calling one service fn, status code, cookies, JSON                                  | business decisions, SQL |
-| service    | rules ("reuse a valid session, else create one"), orchestration, token sign/verify, row → public mapping | `req`, `res`, SQL       |
-| repository | SQL, typed rows                                                                                          | rules, HTTP, tokens     |
+| Layer      | Owns                                                                                                     | Never contains           |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------ |
+| routes     | method + path → controller, middleware                                                                   | logic                    |
+| controller | `req` parsing (zod), calling one service fn, status code, cookies, JSON                                  | business decisions, SQL  |
+| service    | rules ("reuse a valid session, else create one"), orchestration, token sign/verify, row → public mapping | `req`, `res`, SQL        |
+| repository | SQL, typed rows                                                                                          | rules, HTTP, tokens      |
+| store      | in-memory data: reading, writing and removing it, never replacing newer data with older                  | SQL, HTTP, access checks |
+
+Use a **store** instead of a repository only when losing the data on a restart is fine, because clients soon send it again (live locations). Everything else goes in Postgres through a repository. A store is private to one backend process, so running several instances needs a shared store first.
 
 A controller does four things: **parse input → call service → set status/cookies → send JSON**. An `if` about the _domain_ in a controller belongs in the service.
 
