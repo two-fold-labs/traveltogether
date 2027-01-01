@@ -5,6 +5,10 @@ export type ParticipantLocation = {
   recordedAt: Date;
 };
 
+export type ParticipantLocationWithUserId = ParticipantLocation & {
+  userId: string;
+};
+
 export type PublicParticipantLocation = ParticipantLocation & {
   userId: string;
 };

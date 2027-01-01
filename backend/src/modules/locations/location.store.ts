@@ -1,4 +1,7 @@
-import type { ParticipantLocation } from './location.types.js';
+import type {
+  ParticipantLocation,
+  ParticipantLocationWithUserId,
+} from './location.types.js';
 
 type LocationsByUserId = Map<string, ParticipantLocation>;
 
@@ -31,6 +34,21 @@ const saveParticipantLocation = (
   return location;
 };
 
+const getParticipantLocations = (
+  tripRowId: string,
+): ParticipantLocationWithUserId[] => {
+  const tripLocations = locationsByTripRowId.get(tripRowId);
+
+  if (!tripLocations) {
+    return [];
+  }
+
+  return Array.from(tripLocations, ([userId, location]) => ({
+    ...location,
+    userId,
+  }));
+};
+
 const deleteParticipantLocation = (tripRowId: string, userId: string): void => {
   const tripLocations = locationsByTripRowId.get(tripRowId);
 
@@ -51,6 +69,7 @@ const deleteTripLocations = (tripRowId: string): void => {
 
 export {
   saveParticipantLocation,
+  getParticipantLocations,
   deleteParticipantLocation,
   deleteTripLocations,
 };
