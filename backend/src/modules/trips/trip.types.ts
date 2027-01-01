@@ -50,10 +50,15 @@ export type TripParticipantRow = {
   source_location_id: string | null;
 };
 
+export type TripParticipantWithNameRow = TripParticipantRow & {
+  name: string;
+};
+
 export type PublicParticipant = {
   id: string;
   tripId: string;
   userId: string;
+  userName: string;
   isOwner: boolean;
   joinedAt: Date;
 };

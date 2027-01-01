@@ -6,6 +6,11 @@ import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
 
 import { type Trip } from '../types';
+import TripParticipantStack from './TripParticipantStack';
+
+// The card's bg-success/5 over the page background, as one opaque color
+const AVATAR_SURFACE_CLASS =
+  '[--avatar-surface:color-mix(in_oklab,var(--color-success)_5%,var(--color-background))] border-(--avatar-surface) bg-(--avatar-surface)';
 
 interface LiveTripCardProps {
   trip: Trip;
@@ -59,6 +64,12 @@ const LiveTripCard = ({ trip, onOpen }: LiveTripCardProps) => {
           </Typography>
         )}
       </Stack>
+
+      {/* TODO(TT-66): show who is on the way or arrived */}
+      <TripParticipantStack
+        participants={trip.participants}
+        surfaceClassName={AVATAR_SURFACE_CLASS}
+      />
 
       <Button
         variant="contained"

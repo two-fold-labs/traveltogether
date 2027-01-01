@@ -5,12 +5,19 @@ const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const DATE_TIME_OPTIONS = {
   weekday: 'short',
   month: 'short',
   day: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
+} as const satisfies Intl.DateTimeFormatOptions;
+
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, DATE_TIME_OPTIONS);
+
+const dateTimeWithYearFormatter = new Intl.DateTimeFormat(undefined, {
+  ...DATE_TIME_OPTIONS,
+  year: 'numeric',
 });
 
 const relativeFormatter = new Intl.RelativeTimeFormat(undefined, {
@@ -27,11 +34,21 @@ const toDate = (value: DateInput): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-// "Sat, Nov 14, 9:00 AM". Returns '' for a missing or invalid date.
-const formatDateTime = (value: DateInput): string => {
+// "Sat, Nov 14, 9:00 AM", or "Fri, Nov 14, 2025, 9:00 AM" when the date is not
+// in the current year. Returns '' for a missing or invalid date.
+const formatDateTime = (value: DateInput, now = new Date()): string => {
   const date = toDate(value);
 
-  return date ? dateTimeFormatter.format(date) : '';
+  if (!date) {
+    return '';
+  }
+
+  const formatter =
+    date.getFullYear() === now.getFullYear()
+      ? dateTimeFormatter
+      : dateTimeWithYearFormatter;
+
+  return formatter.format(date);
 };
 
 // "in 3 days", "tomorrow", "5 hours ago". Returns '' for a missing or invalid date.

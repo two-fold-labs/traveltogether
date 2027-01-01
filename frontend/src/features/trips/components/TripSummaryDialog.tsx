@@ -6,10 +6,9 @@ import Typography from '@mui/material/Typography';
 
 import { Icon } from '@/components/ui/Icon';
 import { formatDateTime } from '@/lib/formatDate';
-import { joinTripPath } from '@/lib/routes';
 
-import { useShareFeedback } from '../hooks/useShareFeedback';
 import { type Trip } from '../types';
+import TripInviteShare from './TripInviteShare';
 
 interface TripSummaryDialogProps {
   open: boolean;
@@ -17,19 +16,7 @@ interface TripSummaryDialogProps {
   onDone: () => void;
 }
 
-const inviteUrl = (tripId: string) =>
-  `${window.location.origin}${joinTripPath(tripId)}`;
-
 const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
-  const {
-    copyCode,
-    shareLink,
-    codeLabel,
-    linkLabel,
-    codeSucceeded,
-    linkSucceeded,
-  } = useShareFeedback();
-
   if (!trip) {
     return null;
   }
@@ -38,8 +25,9 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
     <Dialog
       open={open}
       onClose={(_event, reason) => {
-        // This is the only place the new trip's code is shown, so a stray
-        // backdrop click shouldn't dismiss it. Escape, Close and Done still do
+        // The code is also on the trip page, but this is the moment to share
+        // it, so a stray backdrop click shouldn't dismiss it. Escape, Close
+        // and Done still do
         if (reason !== 'backdropClick') {
           onDone();
         }
@@ -82,45 +70,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
         <Stack spacing={3} className="p-4">
           <Typography>{trip.destination.name}</Typography>
 
-          <Stack direction="row" spacing={2} className="items-center">
-            <Stack spacing={0.5} className="min-w-0 flex-1">
-              <Typography variant="overline" color="text.secondary">
-                Trip code
-              </Typography>
-              <Typography variant="h3" component="p" className="tracking-wide">
-                {trip.tripId}
-              </Typography>
-            </Stack>
-            <Button
-              variant="subtle"
-              startIcon={<Icon name={codeSucceeded ? 'check' : 'copy'} />}
-              onClick={() => void copyCode(trip.tripId)}
-              className="shrink-0"
-            >
-              {codeLabel ?? 'Copy code'}
-            </Button>
-          </Stack>
-
-          <Typography variant="body2" color="text.secondary">
-            Share this code, or send the join link so friends can open the
-            invite.
-          </Typography>
-
-          <Stack direction="row" spacing={2}>
-            <Button
-              variant="subtle"
-              fullWidth
-              className="h-12 rounded-2xl"
-              startIcon={<Icon name={linkSucceeded ? 'check' : 'shareNodes'} />}
-              onClick={() =>
-                void shareLink({
-                  title: trip.name,
-                  url: inviteUrl(trip.tripId),
-                })
-              }
-            >
-              {linkLabel ?? 'Share link'}
-            </Button>
+          <TripInviteShare trip={trip}>
             <Button
               variant="contained"
               fullWidth
@@ -129,7 +79,7 @@ const TripSummaryDialog = ({ open, trip, onDone }: TripSummaryDialogProps) => {
             >
               Done
             </Button>
-          </Stack>
+          </TripInviteShare>
         </Stack>
       </Stack>
     </Dialog>

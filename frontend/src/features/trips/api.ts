@@ -1,13 +1,13 @@
 import { request } from '@/lib/apiClient';
 
-import type { TripListRole, TripListView } from './constants';
-import type {
-  CreateTripRequest,
-  GetTripsResponse,
-  JoinTripResponse,
-  PlaceSearchResponse,
-  Trip,
-  TripInviteResponse,
+import { type TripListRole, type TripListView } from './constants';
+import {
+  type CreateTripRequest,
+  type GetTripsResponse,
+  type JoinTripResponse,
+  type PlaceSearchResponse,
+  type Trip,
+  type TripInviteResponse,
 } from './types';
 
 const searchPlaces = async (
@@ -56,6 +56,15 @@ const getTrips = async (
   });
 };
 
+const getTrip = async (tripId: string, signal?: AbortSignal) => {
+  const path = `/trips/${encodeURIComponent(tripId)}`;
+
+  return request<Trip>(path, {
+    method: 'GET',
+    signal,
+  });
+};
+
 const getTripInvite = async (tripId: string, signal?: AbortSignal) => {
   const path = `/trips/${encodeURIComponent(tripId)}/invite`;
 
@@ -73,4 +82,4 @@ const joinTrip = async (tripId: string) => {
   });
 };
 
-export { searchPlaces, createTrip, getTrips, getTripInvite, joinTrip };
+export { searchPlaces, createTrip, getTrips, getTrip, getTripInvite, joinTrip };

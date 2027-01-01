@@ -2,7 +2,7 @@ import Stack from '@mui/material/Stack';
 
 import ErrorState from '@/components/ui/ErrorState';
 
-import type { Trip } from '../types';
+import { type Trip } from '../types';
 import LiveTripCard from './LiveTripCard';
 
 interface LiveTripsProps {
@@ -33,6 +33,7 @@ const LiveTrips = ({
     return null;
   }
 
+  // onOpen stays unwired until the live trip view exists (Live location sharing)
   return (
     <Stack spacing={3}>
       {trips.map((trip) => (

@@ -33,7 +33,7 @@ import type {
   PublicTrip,
   PublicTripInvite,
   PublicTripList,
-  TripParticipantRow,
+  TripParticipantWithNameRow,
   TripRow,
 } from './trip.types.js';
 
@@ -85,16 +85,26 @@ const createTrip = async (
           throw new Error('Failed to insert trip participant');
         }
 
-        return { trip, location, participant };
+        // Re-read so the response carries the owner's name, like joinTrip.
+        const participants =
+          await tripRepository.findTripParticipantsByTripRowId(trip.id);
+
+        if (participants.length === 0) {
+          throw new Error(`Trip ${trip.trip_id} has no participants`);
+        }
+
+        return { trip, location, participants };
       }
     }
 
     throw new Error('Failed to generate a unique trip ID.');
   });
 
-  return mapTrip(createdTrip.trip, createdTrip.location, [
-    createdTrip.participant,
-  ]);
+  return mapTrip(
+    createdTrip.trip,
+    createdTrip.location,
+    createdTrip.participants,
+  );
 };
 
 // The status a trip really has right now. The stored status stays `created`
@@ -159,7 +169,10 @@ const getTrips = async (
     tripsWithDestination.map(({ trip }) => trip.id),
   );
 
-  const participantsByTripRowId = new Map<string, TripParticipantRow[]>();
+  const participantsByTripRowId = new Map<
+    string,
+    TripParticipantWithNameRow[]
+  >();
 
   for (const participant of participants) {
     const tripParticipants = participantsByTripRowId.get(

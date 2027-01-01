@@ -1,9 +1,12 @@
 import Stack from '@mui/material/Stack';
+import { useNavigate } from 'react-router';
 
 import ErrorState from '@/components/ui/ErrorState';
+import { tripPath } from '@/lib/routes';
 
 import { TRIP_LIST_VIEW } from '../constants';
 import { useTrips } from '../hooks/useTrips';
+import { HOME_ORIGIN, type TripPageState } from '../tripPageOrigin';
 import LiveTrips from './LiveTrips';
 import UpcomingTrips from './UpcomingTrips';
 
@@ -12,6 +15,7 @@ interface TripsOverviewProps {
 }
 
 const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
+  const navigate = useNavigate();
   const active = useTrips(TRIP_LIST_VIEW.ACTIVE);
   const upcoming = useTrips(TRIP_LIST_VIEW.UPCOMING);
 
@@ -35,7 +39,12 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
   const liveTrips = active.data?.trips ?? [];
   const upcomingTrips = upcoming.data?.trips ?? [];
 
-  // TODO(TT-21): open the trip page from onOpen and onViewTrip
+  const openTrip = (tripId: string) => {
+    const state: TripPageState = { from: HOME_ORIGIN };
+
+    void navigate(tripPath(tripId), { state });
+  };
+
   // TODO(TT-22): open the edit page from onEditTrip
   return (
     <Stack spacing={6}>
@@ -54,7 +63,7 @@ const TripsOverview = ({ currentUserId }: TripsOverviewProps) => {
         isLoadingError={upcoming.isLoadingError}
         isRetrying={upcoming.isFetching}
         onRetry={() => void upcoming.refetch()}
-        onViewTrip={() => undefined}
+        onViewTrip={openTrip}
         onEditTrip={() => undefined}
       />
     </Stack>
