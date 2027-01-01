@@ -6,7 +6,7 @@ Commands (from `backend/`): `npm run dev` · `npm run typecheck` · `npm run lin
 
 ## Always follow
 
-1. **Layers:** `routes → controller → service → repository`. HTTP stays in controllers, business rules in services, SQL in repositories. Services never touch `req`/`res`.
+1. **Layers:** `routes → controller → service → repository`. HTTP stays in controllers, business rules in services, SQL in repositories. Short-lived in-memory data goes in a store instead of a repository ([when to use one](docs/architecture.md#layers)). Services never touch `req`/`res`.
 2. **Validate every external input with zod** (body, params, query, cookies, token payloads) before using it. No `as` casts or `any` on `req.*`.
 3. **Never expose secrets or raw DB rows** in responses or logs. Map rows to API types in the service.
 4. **SQL is parameterized.** Never build queries from user input.

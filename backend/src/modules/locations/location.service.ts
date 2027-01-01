@@ -1,13 +1,14 @@
 import { getActiveTripForParticipant } from '#modules/trips/trip.service.js';
 
+import type { SaveParticipantLocationBody } from './location.schema.js';
 import * as store from './location.store.js';
-import type { ParticipantLocation } from './location.types.js';
+import type { PublicParticipantLocation } from './location.types.js';
 
 const saveParticipantLocation = async (
   userId: string,
   tripId: string,
-  location: ParticipantLocation,
-): Promise<ParticipantLocation> => {
+  location: SaveParticipantLocationBody,
+): Promise<PublicParticipantLocation> => {
   const trip = await getActiveTripForParticipant(userId, tripId);
 
   const participantLocation = store.saveParticipantLocation(
@@ -16,7 +17,7 @@ const saveParticipantLocation = async (
     location,
   );
 
-  return participantLocation;
+  return { ...participantLocation, userId };
 };
 
 export { saveParticipantLocation };

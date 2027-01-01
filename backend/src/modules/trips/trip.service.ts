@@ -309,7 +309,7 @@ const getActiveTripForParticipant = async (
   const isActiveTrip = tripWithDestination.trip.status === TRIP_STATUS.ACTIVE;
 
   if (!isActiveTrip) {
-    throw new ConflictError('Trip is not active');
+    throw new ConflictError('Trip is not active.');
   }
 
   return tripWithDestination.trip;

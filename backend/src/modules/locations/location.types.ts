@@ -4,3 +4,7 @@ export type ParticipantLocation = {
   accuracy: number;
   recordedAt: Date;
 };
+
+export type PublicParticipantLocation = ParticipantLocation & {
+  userId: string;
+};
