@@ -18,7 +18,7 @@ const saveParticipantLocationSchema = z.object({
     .transform((value) => new Date(value))
     .refine(
       (recordedAt) => recordedAt.getTime() <= Date.now() + MAX_CLOCK_SKEW_MS,
-      'recordedAt must not be in the future',
+      'recordedAt is too far in the future',
     ),
 });
 
